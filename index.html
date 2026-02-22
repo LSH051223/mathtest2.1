@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学生计算能力测试系统 · 教师班级版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 原有样式保持不变 */
+        :root {
+            --bg: #0a0f1a;
+            --bg-secondary: #111827;
+            --fg: #e8edf5;
+            --muted: #6b7a94;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.4);
+            --card: rgba(17, 24, 39, 0.8);
+            --border: rgba(0, 212, 170, 0.2);
+            --error: #ff5757;
+            --warning: #ffb347;
+            --success: #00d4aa;
+            --teacher: #a855f7;
+            --teacher-glow: rgba(168, 85, 247, 0.4);
+            --easy: #22c55e;
+            --medium: #3b82f6;
+            --hard: #f59e0b;
+            --extreme: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-display { font-family: 'Orbitron', sans-serif; }
+        .bg-pattern {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(ellipse at 20% 20%, rgba(0,212,170,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(168,85,247,0.06) 0%, transparent 50%),
+                        linear-gradient(180deg, var(--bg) 0%, #0d1525 100%);
+        }
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background-image: linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+        /* 错题列表滚动条样式 */
+#wrongQuestionsList::-webkit-scrollbar {
+    width: 6px;
+}
+#wrongQuestionsList::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 3px;
+}
+#wrongQuestionsList::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 3px;
+}
+#wrongQuestionsList::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-glow);
+}
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+        .particle {
+            position: fixed; width: 4px; height: 4px; background: var(--accent);
+            border-radius: 50%; opacity: 0.3; animation: float 15s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            25% { transform: translateY(-100px) translateX(20px); opacity: 0.6; }
+            50% { transform: translateY(-200px) translateX(-20px); opacity: 0.3; }
+            75% { transform: translateY(-100px) translateX(30px); opacity: 0.5; }
+        }
+        .page { display: none; animation: fadeSlideIn 0.5s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(0,212,170,0.4);
+            box-shadow: 0 8px 40px rgba(0,212,170,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, #00a88a 100%);
+            color: var(--bg);
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+        .btn-teacher {
+            background: linear-gradient(135deg, var(--teacher) 0%, #7c3aed 100%);
+        }
+        .btn-teacher:hover {
+            box-shadow: 0 10px 30px var(--teacher-glow);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error) 0%, #cc4545 100%);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            font-weight: 500;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.1);
+        }
+        .btn-secondary-flex-1:hover {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.1);
+        }
+        .btn-secondary-flex-1.selected {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.2);
+            color: var(--accent);
+        }
+        .input-field {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: var(--fg);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .input-field::placeholder { color: var(--muted); }
+        .nav-item {
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--muted);
+        }
+        .nav-item:hover {
+            background: rgba(0,212,170,0.1);
+            color: var(--fg);
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(0,212,170,0.2) 0%, rgba(0,212,170,0.05) 100%);
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+        }
+        .nav-item.teacher-item.active {
+            background: linear-gradient(135deg, rgba(168,85,247,0.2) 0%, rgba(168,85,247,0.05) 100%);
+            color: var(--teacher);
+            border-left: 3px solid var(--teacher);
+        }
+        .question-display {
+            font-size: clamp(24px, 5vw, 48px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--fg);
+            text-shadow: 0 0 30px var(--accent-glow);
+        }
+        .timer-ring {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .timer-ring svg {
+            position: absolute;
+            transform: rotate(-90deg);
+        }
+        .timer-ring circle { fill: none; stroke-width: 6; }
+        .timer-ring .bg-circle { stroke: rgba(0,212,170,0.1); }
+        .timer-ring .progress-circle {
+            stroke: var(--accent);
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+        .timer-ring.warning .progress-circle { stroke: var(--warning); }
+        .timer-ring.danger .progress-circle { stroke: var(--error); }
+        .numpad-btn {
+            width: 70px; height: 70px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--fg);
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .numpad-btn:hover {
+            background: rgba(0,212,170,0.2);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        .progress-bar {
+            height: 8px;
+            background: rgba(0,212,170,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, #00ffcc 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            padding: 16px;
+            color: var(--muted);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0,212,170,0.1);
+        }
+        .data-table tr:hover td { background: rgba(0,212,170,0.05); }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(0,212,170,0.1) 0%, transparent 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+        .record-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .record-badge.correct { background: rgba(0,212,170,0.2); color: var(--success); }
+        .record-badge.wrong { background: rgba(255,87,87,0.2); color: var(--error); }
+        .record-badge.timeout { background: rgba(255,179,71,0.2); color: var(--warning); }
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .role-badge.student { background: rgba(0,212,170,0.2); color: var(--accent); }
+        .role-badge.teacher { background: rgba(168,85,247,0.2); color: var(--teacher); }
+        .permission-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .difficulty-card {
+            background: var(--card);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .difficulty-card:hover { transform: translateY(-5px); }
+        .difficulty-card.easy { border-color: var(--easy); }
+        .difficulty-card.easy:hover { box-shadow: 0 10px 40px rgba(34,197,94,0.3); }
+        .difficulty-card.easy.selected { background: rgba(34,197,94,0.2); }
+        .difficulty-card.medium { border-color: var(--medium); }
+        .difficulty-card.medium:hover { box-shadow: 0 10px 40px rgba(59,130,246,0.3); }
+        .difficulty-card.medium.selected { background: rgba(59,130,246,0.2); }
+        .difficulty-card.hard { border-color: var(--hard); }
+        .difficulty-card.hard:hover { box-shadow: 0 10px 40px rgba(245,158,11,0.3); }
+        .difficulty-card.hard.selected { background: rgba(245,158,11,0.2); }
+        .difficulty-card.extreme { border-color: var(--extreme); }
+        .difficulty-card.extreme:hover { box-shadow: 0 10px 40px rgba(239,68,68,0.3); }
+        .difficulty-card.extreme.selected { background: rgba(239,68,68,0.2); }
+        .question-type-btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .question-type-btn:hover {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.1);
+        }
+        .question-type-btn.selected {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.2);
+            color: var(--accent);
+        }
+        .weakness-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .weakness-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .wrong-question-card {
+            background: rgba(255,87,87,0.1);
+            border: 1px solid rgba(255,87,87,0.3);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+        .wrong-question-card:hover {
+            border-color: rgba(255,87,87,0.5);
+        }
+        .compare-btn {
+            width: 80px; height: 60px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .compare-btn:hover {
+            border-color: var(--accent);
+            background: rgba(0,212,170,0.1);
+        }
+        .compare-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--bg);
+        }
+        .class-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+        .class-item:hover { border-color: var(--teacher); }
+        .student-chip {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(0,212,170,0.1);
+            border-radius: 30px;
+            padding: 4px 12px;
+            margin: 0 6px 6px 0;
+            font-size: 13px;
+            border: 1px solid var(--border);
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .numpad-btn { width: 60px; height: 60px; font-size: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-overlay"></div>
+    <div class="particle" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+    <div class="particle" style="left: 20%; top: 60%; animation-delay: 2s;"></div>
+    <div class="particle" style="left: 50%; top: 30%; animation-delay: 4s;"></div>
+    <div class="particle" style="left: 70%; top: 70%; animation-delay: 6s;"></div>
+    <div class="particle" style="left: 85%; top: 40%; animation-delay: 8s;"></div>
+    
+    <div class="flex min-h-screen">
+        <!-- 侧边栏 -->
+        <aside class="sidebar w-72 bg-black/30 backdrop-blur-xl border-r border-white/5 p-6 flex flex-col">
+            <div class="mb-8">
+                <h1 class="font-display text-xl font-bold text-[var(--accent)]">CALC TEST</h1>
+                <p class="text-sm text-[var(--muted)] mt-1">小学生计算能力测试系统</p>
+            </div>
+            <nav class="flex-1 space-y-2" id="mainNav">
+                <div class="nav-item active" data-page="login">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+                    </svg>
+                    学生登入
+                </div>
+                <div class="nav-item" data-page="test">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                    计算测试
+                </div>
+                <div class="nav-item" data-page="wrongbook">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/>
+                    </svg>
+                    错题本
+                </div>
+                <div class="nav-item" data-page="weakness">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    薄弱分析
+                </div>
+                <div class="nav-item" data-page="query">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    查询信息
+                </div>
+                <!-- 教师功能区域 -->
+                <div class="border-t border-white/10 my-4 pt-4">
+                    <p class="text-xs text-[var(--muted)] mb-3 px-3">👩‍🏫 教师功能</p>
+                </div>
+                <div class="nav-item teacher-item" data-page="classroom-dashboard" data-requires-teacher="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 9V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="16" r="1"/>
+                    </svg>
+                    班级汇总
+                </div>
+                <div class="nav-item teacher-item" data-page="modify" data-requires-teacher="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    修改信息
+                </div>
+                <div class="nav-item teacher-item" data-page="delete" data-requires-teacher="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    删除学生
+                </div>
+            </nav>
+            <div class="mt-auto pt-6 border-t border-white/10">
+                <p class="text-xs text-[var(--muted)]">当前用户：</p>
+                <p class="text-sm font-medium" id="currentUserDisplay">未登录</p>
+                <div id="roleBadgeContainer" class="mt-2"></div>
+                <button id="logoutBtn" class="hidden w-full mt-3 btn-secondary text-sm py-2" onclick="handleLogout()">退出登录</button>
+            </div>
+        </aside>
+        
+        <main class="flex-1 p-8 overflow-auto">
+            <!-- 登录页面 -->
+            <div id="page-login" class="page active">
+                <div class="max-w-md mx-auto mt-16">
+                    <div class="card p-8">
+                        <div class="text-center mb-8">
+                            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-[var(--accent)] to-[#00a88a] flex items-center justify-center">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--bg)" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <h2 class="font-display text-2xl font-bold mb-2">学生登录</h2>
+                            <p class="text-[var(--muted)]">输入学号和姓名开始测试</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-[var(--muted)] mb-2">学号</label>
+                                <input type="text" id="loginId" class="input-field" placeholder="请输入学号">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-[var(--muted)] mb-2">姓名</label>
+                                <input type="text" id="loginName" class="input-field" placeholder="请输入姓名">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-[var(--muted)] mb-2">密码</label>
+                                <input type="password" id="loginPassword" class="input-field" placeholder="请输入密码">
+                            </div>
+                            <button class="btn-primary w-full mt-6" onclick="handleStudentLogin()">登录 / 注册</button>
+                        </div>
+                        <div class="mt-6 pt-6 border-t border-white/10 text-center">
+                            <p class="text-sm text-[var(--muted)] mb-3">👩‍🏫 教师入口</p>
+                            <button class="btn-teacher btn-primary w-full" onclick="showTeacherLoginModal()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline mr-2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                教师登录
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 测试页面 - 测试设置界面 -->
+            <div id="page-test" class="page">
+                <div id="testSetupScreen">
+                    <div class="max-w-3xl mx-auto mt-10">
+                        <h2 class="font-display text-2xl font-bold mb-6 text-center">测试设置</h2>
+                        <!-- 难度选择 -->
+                        <div class="card p-6 mb-6">
+                            <h3 class="font-bold text-lg mb-4">选择难度等级</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="difficulty-card easy" data-difficulty="easy" onclick="selectDifficulty('easy')">
+                                    <div class="text-3xl mb-2">🌱</div>
+                                    <div class="font-bold text-[var(--easy)]">初级</div>
+                                    <div class="text-xs text-[var(--muted)] mt-1">加减法 | 1-20</div>
+                                    <div class="text-xs text-[var(--muted)]">30秒/题</div>
+                                </div>
+                                <div class="difficulty-card medium" data-difficulty="medium" onclick="selectDifficulty('medium')">
+                                    <div class="text-3xl mb-2">🌿</div>
+                                    <div class="font-bold text-[var(--medium)]">中级</div>
+                                    <div class="text-xs text-[var(--muted)] mt-1">四则运算 | 1-30</div>
+                                    <div class="text-xs text-[var(--muted)]">50秒/题</div>
+                                </div>
+                                <div class="difficulty-card hard" data-difficulty="hard" onclick="selectDifficulty('hard')">
+                                    <div class="text-3xl mb-2">🌳</div>
+                                    <div class="font-bold text-[var(--hard)]">高级</div>
+                                    <div class="text-xs text-[var(--muted)] mt-1">四则运算 | 1-50</div>
+                                    <div class="text-xs text-[var(--muted)]">35秒/题</div>
+                                </div>
+                                <div class="difficulty-card extreme" data-difficulty="extreme" onclick="selectDifficulty('extreme')">
+                                    <div class="text-3xl mb-2">🔥</div>
+                                    <div class="font-bold text-[var(--extreme)]">挑战</div>
+                                    <div class="text-xs text-[var(--muted)] mt-1">四则运算 | 1-100</div>
+                                    <div class="text-xs text-[var(--muted)]">20秒/题</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 题型选择 -->
+                        <div class="card p-6 mb-6">
+                            <h3 class="font-bold text-lg mb-4">选择题目类型</h3>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="question-type-btn selected" data-type="calculate" onclick="selectQuestionType('calculate')"><span>计算题</span></button>
+                                <button class="question-type-btn" data-type="fillblank" onclick="selectQuestionType('fillblank')"><span>填空题</span></button>
+                                <button class="question-type-btn" data-type="compare" onclick="selectQuestionType('compare')"><span>比较大小</span></button>
+                                <button class="question-type-btn" data-type="continuous" onclick="selectQuestionType('continuous')"><span>连续计算</span></button>
+                                <button class="question-type-btn" data-type="mixed" onclick="selectQuestionType('mixed')"><span>混合题型</span></button>
+                            </div>
+                             <div class="mt-4 flex items-center gap-3 pt-4 border-t border-[var(--border)]">
+        <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="allowNegativeCheckbox" class="w-4 h-4 accent-[var(--accent)]" onchange="toggleAllowNegative()">
+            <span class="text-sm text-[var(--fg)]">允许结果为负数</span>
+        </label>
+        <span class="text-xs text-[var(--muted)]">(勾选后题目结果可以为负数)</span>
+    </div>
+                        </div>
+                        <!-- 题目数量选择 -->
+                        <div class="card p-6 mb-6">
+                            <h3 class="font-bold text-lg mb-4">题目数量</h3>
+                            <div class="flex gap-4">
+                                <button class="btn-secondary-flex-1" data-type="5" onclick="selectQuestionCount(5)">5 题</button>
+                                <button class="btn-secondary-flex-1 selected" data-type="10" onclick="selectQuestionCount(10)">10 题</button>
+                                <button class="btn-secondary-flex-1" data-type="15" onclick="selectQuestionCount(15)">15 题</button>
+                                <button class="btn-secondary-flex-1" data-type="20" onclick="selectQuestionCount(20)">20 题</button>
+                            </div>
+                        </div>
+                        <!-- 错题重练入口 -->
+                        <div id="wrongPracticeOption" class="card p-6 mb-6 hidden">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-lg">错题重练</h3>
+                                    <p class="text-sm text-[var(--muted)]">你有 <span id="wrongCountDisplay">0</span> 道错题待练习</p>
+                                </div>
+                                <button class="btn-secondary" onclick="startWrongPractice()">开始错题练习</button>
+                            </div>
+                        </div>
+                        <!-- 开始按钮 -->
+                        <button class="btn-primary w-full text-lg py-4" onclick="startTest()">开始测试</button>
+                    </div>
+                </div>
+                
+                <!-- 测试进行界面 -->
+                <div id="testScreen" class="hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-4">
+                                <span class="text-[var(--muted)]">题目进度</span>
+                                <div class="w-48 progress-bar">
+                                    <div class="progress-fill" id="testProgress" style="width: 0%"></div>
+                                </div>
+                                <span id="questionNum" class="font-display font-bold text-[var(--accent)]">1/10</span>
+                            </div>
+                            <div id="difficultyBadge" class="px-3 py-1 rounded-full text-sm font-bold"></div>
+                        </div>
+                        
+                        <div class="card p-10 mb-8">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-[var(--muted)] mb-2" id="questionHint">计算下列表达式：</p>
+                                    <div class="question-display" id="questionText">12 + 5 × 3 = ?</div>
+                                </div>
+                                <div class="timer-ring" id="timerRing">
+                                    <svg width="120" height="120">
+                                        <circle class="bg-circle" cx="60" cy="60" r="54"/>
+                                        <circle class="progress-circle" id="timerCircle" cx="60" cy="60" r="54" stroke-dasharray="339.292" stroke-dashoffset="0"/>
+                                    </svg>
+                                    <div class="text-center">
+                                        <div class="font-display text-3xl font-bold" id="timerText">30</div>
+                                        <div class="text-xs text-[var(--muted)]">秒</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 答案输入区域 -->
+                        <div id="answerArea" class="card p-8">
+                            <div id="calculateInput" class="answer-section">
+                                <div class="flex items-center gap-4 mb-6">
+                                    <span class="text-[var(--muted)]">你的答案：</span>
+                                    <div class="flex-1 text-right">
+                                        <span class="font-display text-4xl font-bold" id="userAnswerDisplay">_</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap justify-center gap-3">
+                                    <button class="numpad-btn" onclick="inputNumber('1')">1</button>
+                                    <button class="numpad-btn" onclick="inputNumber('2')">2</button>
+                                    <button class="numpad-btn" onclick="inputNumber('3')">3</button>
+                                    <button class="numpad-btn" onclick="inputNumber('4')">4</button>
+                                    <button class="numpad-btn" onclick="inputNumber('5')">5</button>
+                                    <button class="numpad-btn" onclick="inputNumber('6')">6</button>
+                                    <button class="numpad-btn" onclick="inputNumber('7')">7</button>
+                                    <button class="numpad-btn" onclick="inputNumber('8')">8</button>
+                                    <button class="numpad-btn" onclick="inputNumber('9')">9</button>
+                                    <button class="numpad-btn" onclick="inputNegative()">+/-</button>
+                                    <button class="numpad-btn" onclick="inputNumber('0')">0</button>
+                                    <button class="numpad-btn" onclick="clearAnswer()">C</button>
+                                </div>
+                            </div>
+                            
+                            <div id="compareInput" class="answer-section hidden">
+                                <p class="text-center text-[var(--muted)] mb-4">选择正确的符号：</p>
+                                <div class="flex justify-center gap-6">
+                                    <button class="compare-btn" onclick="selectCompare('<')">&lt;</button>
+                                    <button class="compare-btn" onclick="selectCompare('=')">=</button>
+                                    <button class="compare-btn" onclick="selectCompare('>')">&gt;</button>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-4 mt-6">
+                                <button class="btn-secondary flex-1" onclick="skipQuestion()">跳过</button>
+                                <button class="btn-primary flex-1" onclick="submitAnswer()">提交答案</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 测试结果界面 -->
+                <div id="testResultScreen" class="hidden">
+                    <div class="max-w-2xl mx-auto mt-10">
+                        <div class="card p-10 text-center">
+                            <h2 class="font-display text-3xl font-bold mb-2">测试完成</h2>
+                            <p class="text-[var(--muted)] mb-8">以下是你的测试结果</p>
+                            <div class="grid grid-cols-3 gap-4 mb-8">
+                                <div class="stat-card">
+                                    <div class="stat-value" id="resultCorrect">0</div>
+                                    <div class="text-sm text-[var(--muted)]">正确题数</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="resultWrong">0</div>
+                                    <div class="text-sm text-[var(--muted)]">错题数</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value" id="resultScore">0</div>
+                                    <div class="text-sm text-[var(--muted)]">得分</div>
+                                </div>
+                            </div>
+                            <div id="thisRoundWrong" class="text-left mb-6 hidden">
+                                <h3 class="font-bold mb-4 text-[var(--error)]">本轮错题：</h3>
+                                <div id="thisRoundWrongList" class="space-y-2 max-h-40 overflow-auto"></div>
+                            </div>
+                            <div class="flex gap-4">
+                                <button class="btn-secondary flex-1" onclick="resetTest()">返回设置</button>
+                                <button class="btn-primary flex-1" onclick="retryWrongQuestions()">错题重练</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 错题本页面 -->
+            <div id="page-wrongbook" class="page">
+                <div class="max-w-4xl mx-auto mt-10">
+                    <h2 class="font-display text-2xl font-bold mb-6">错题本</h2>
+                    <div class="grid grid-cols-3 gap-4 mb-8">
+                        <div class="stat-card">
+                            <div class="stat-value text-[var(--error)]" id="totalWrongCount">0</div>
+                            <div class="text-sm text-[var(--muted)]">总错题数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value text-[var(--success)]" id="masteredCount">0</div>
+                            <div class="text-sm text-[var(--muted)]">已掌握</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value text-[var(--warning)]" id="pendingCount">0</div>
+                            <div class="text-sm text-[var(--muted)]">待练习</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 筛选选项 -->
+                    <div class="card p-4 mb-6">
+                        <div class="flex flex-wrap gap-3 items-center">
+                            <span class="text-[var(--muted)]">筛选：</span>
+                            <button class="btn-secondary text-sm py-2 px-4 selected" data-filter="all" onclick="filterWrongQuestions('all')">全部</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="add" onclick="filterWrongQuestions('add')">加法</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="sub" onclick="filterWrongQuestions('sub')">减法</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="mul" onclick="filterWrongQuestions('mul')">乘法</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="div" onclick="filterWrongQuestions('div')">除法</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="fillblank" onclick="filterWrongQuestions('fillblank')">填空题</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="compare" onclick="filterWrongQuestions('compare')">比较大小</button>
+                            <button class="btn-secondary text-sm py-2 px-4" data-filter="continuous" onclick="filterWrongQuestions('continuous')">连续计算</button>
+                            <div class="flex-1"></div>
+                            <button class="btn-secondary text-sm py-2 px-3" onclick="sortWrongQuestionsByCount()" title="按错误次数排序">🔽 错误次数</button>
+                            <button class="btn-secondary text-sm py-2 px-3" onclick="sortWrongQuestionsByTime()" title="按时间排序">🕒 最新</button>
+                            <button class="btn-secondary text-sm py-2 px-3 text-[var(--error)]" onclick="clearMasteredWrongQuestions()" title="清空已掌握">🗑️ 清空已掌握</button>
+                            <button class="btn-primary text-sm py-2 px-6" onclick="startTest_to_errorstartTest()">开始练习</button>
+                        </div>
+                        <div id="filterStats" class="text-sm text-[var(--muted)] mt-2"></div>
+                    </div>
+                    
+                    <!-- 错题列表 -->
+                   <!-- 错题列表 - 修改为固定高度滚动框 -->
+                   <div id="wrongQuestionsList" class="space-y-100" style="max-height: 600px; overflow-y: auto; padding-right: 8px;">
+                   <div class="text-center text-[var(--muted)] py-10">暂无错题</div>
+                   </div>
+                </div>
+            </div>
+            
+            <!-- 薄弱分析页面 -->
+            <div id="page-weakness" class="page">
+                <div class="max-w-4xl mx-auto mt-10">
+                    <h2 class="font-display text-2xl font-bold mb-6">薄弱点分析</h2>
+                    <!-- 总体表现 -->
+                    <div class="card p-6 mb-6">
+                        <h3 class="font-bold text-lg mb-4">总体表现</h3>
+                        <div class="grid grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold mb-1" id="overallAccuracy">0%</div>
+                                <div class="text-sm text-[var(--muted)]">总正确率</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold mb-1" id="totalQuestionsDone">0</div>
+                                <div class="text-sm text-[var(--muted)]">总答题数</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold mb-1" id="avgTime">0s</div>
+                                <div class="text-sm text-[var(--muted)]">平均用时</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold mb-1 text-[var(--warning)]" id="weakestType">-</div>
+                                <div class="text-sm text-[var(--muted)]">最薄弱项</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p>薄弱分析中的正确率</p>
+                        <p>依据：只统计各运算类型的正确率加权平均</p>
+                        <p>只统计了加法、减法、乘法、除法这四种基本运算的题目</p>
+                        <p>不包含比较大小、连续计算等其他题型</p>
+                    </div>
+                    
+                    <!-- 各运算类型分析 -->
+                    <div class="card p-6 mb-6">
+                        <h3 class="font-bold text-lg mb-4">各运算类型正确率</h3>
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-20 text-right"><span class="text-[var(--success)]">加法</span></div>
+                                <div class="flex-1"><div class="weakness-bar"><div class="weakness-fill bg-[var(--success)]" id="addBar" style="width: 0%"></div></div></div>
+                                <div class="w-16 text-right" id="addPercent">0%</div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-20 text-right"><span class="text-[var(--medium)]">减法</span></div>
+                                <div class="flex-1"><div class="weakness-bar"><div class="weakness-fill bg-[var(--medium)]" id="subBar" style="width: 0%"></div></div></div>
+                                <div class="w-16 text-right" id="subPercent">0%</div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-20 text-right"><span class="text-[var(--hard)]">乘法</span></div>
+                                <div class="flex-1"><div class="weakness-bar"><div class="weakness-fill bg-[var(--hard)]" id="mulBar" style="width: 0%"></div></div></div>
+                                <div class="w-16 text-right" id="mulPercent">0%</div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="w-20 text-right"><span class="text-[var(--extreme)]">除法</span></div>
+                                <div class="flex-1"><div class="weakness-bar"><div class="weakness-fill bg-[var(--extreme)]" id="divBar" style="width: 0%"></div></div></div>
+                                <div class="w-16 text-right" id="divPercent">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 专项训练建议 -->
+                    <div class="card p-6">
+                        <h3 class="font-bold text-lg mb-4">训练建议</h3>
+                        <div id="trainingSuggestion" class="text-[var(--muted)]">完成更多测试后，系统将为你提供个性化训练建议。</div>
+                        <button class="btn-primary mt-4" id="startTargetedTraining" onclick="startTargetedTraining()">开始专项训练</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 查询页面 -->
+            <div id="page-query" class="page">
+                <div class="max-w-2xl mx-auto mt-10">
+                    <h2 class="font-display text-2xl font-bold mb-6">查询学生信息</h2>
+                    <div class="card p-6 mb-6">
+                        <div class="flex gap-4">
+                            <input type="text" id="queryId" class="input-field" placeholder="请输入要查询的学号">
+                            <button class="btn-primary" onclick="queryStudent()">查询</button>
+                        </div>
+                    </div>
+                    <div id="queryResult" class="hidden">
+                        <div class="card p-6">
+                            <h3 class="font-bold text-lg mb-4">学生信息</h3>
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div><span class="text-[var(--muted)]">学号：</span><span id="queryStudentId" class="font-medium"></span></div>
+                                <div><span class="text-[var(--muted)]">姓名：</span><span id="queryStudentName" class="font-medium"></span></div>
+                                <div><span class="text-[var(--muted)]">总分：</span><span id="queryStudentScore" class="font-medium"></span></div>
+                                <div><span class="text-[var(--muted)]">正确率：</span><span id="queryStudentAccuracy" class="font-medium"></span></div>
+                            </div>
+                            <h3 class="font-bold mb-4">最近测试记录 <span id="recordCountBadge" class="ml-2 text-sm font-normal text-[var(--muted)]"></span></h3>
+                            <div id="queryRecords" class="space-y-3 max-h-[500px] overflow-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 修改信息页面 -->
+            <div id="page-modify" class="page">
+                <div class="max-w-md mx-auto mt-20">
+                    <div class="card p-8">
+                        <h2 class="font-display text-2xl font-bold mb-6 text-center">修改学生信息</h2>
+                        <div class="mb-6">
+                            <label class="block text-sm text-[var(--muted)] mb-2">请输入要修改的学生学号</label>
+                            <input type="text" id="modifySearchId" class="input-field" placeholder="输入学号">
+                            <button class="btn-secondary w-full mt-3" onclick="searchStudentToModify()">查找学生</button>
+                        </div>
+                        <div id="modifyForm" class="hidden space-y-4">
+                            <p style="color: #cc4545;">学生信息改变后会使学生从所在班级中移除</p>
+                            <div>
+                                <label class="block text-sm text-[var(--muted)] mb-2">新学号（留空保持原值）</label>
+                                <input type="text" id="modifyNewId" class="input-field" placeholder="输入新学号">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-[var(--muted)] mb-2">新姓名（留空保持原值）</label>
+                                <input type="text" id="modifyNewName" class="input-field" placeholder="输入新姓名">
+                            </div>
+                            <button class="btn-primary w-full" onclick="modifyStudentInfo()">保存修改</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 删除学生页面 -->
+            <div id="page-delete" class="page">
+                <div class="max-w-md mx-auto mt-20">
+                    <div class="card p-8">
+                        <h2 class="font-display text-2xl font-bold mb-6 text-center">删除学生信息</h2>
+                        <div class="mb-6">
+                            <label class="block text-sm text-[var(--muted)] mb-2">请输入要删除的学生学号</label>
+                            <input type="text" id="deleteId" class="input-field" placeholder="输入学号">
+                            <button class="btn-secondary w-full mt-3" onclick="searchStudentToDelete()">查找学生</button>
+                        </div>
+                        <div id="deleteConfirm" class="hidden">
+                            <div class="bg-[var(--error)]/10 border border-[var(--error)]/30 rounded-xl p-4 mb-4">
+                                <p class="text-[var(--error)]">确定要删除以下学生吗？此操作不可撤销！</p>
+                                <p class="mt-2">学号：<span id="deleteConfirmId"></span></p>
+                                <p>姓名：<span id="deleteConfirmName"></span></p>
+                            </div>
+                            <div class="flex gap-4">
+                                <button class="btn-secondary flex-1" onclick="cancelDelete()">取消</button>
+                                <button class="btn-danger btn-primary flex-1" onclick="confirmDelete()">确认删除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 班级汇总页面 (新功能) -->
+            <div id="page-classroom-dashboard" class="page">
+                <div class="max-w-5xl mx-auto mt-6">
+                    <!-- 页面1: 创建/选择班级 -->
+                    <div id="classroomHomeScreen">
+                        <h2 class="font-display text-2xl font-bold mb-6">📚 班级管理</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="card p-8 text-center hover:border-[var(--teacher)] transition">
+                                <div class="text-5xl mb-4">➕</div>
+                                <h3 class="text-xl font-bold mb-2">创建班级</h3>
+                                <p class="text-[var(--muted)] text-sm mb-6">新建一个班级，并添加学生</p>
+                                <button class="btn-teacher btn-primary w-full" onclick="showCreateClassForm()">开始创建</button>
+                            </div>
+                            <div class="card p-8 text-center hover:border-[var(--teacher)] transition">
+                                <div class="text-5xl mb-4">📋</div>
+                                <h3 class="text-xl font-bold mb-2">选择班级</h3>
+                                <p class="text-[var(--muted)] text-sm mb-6">查看已有班级及汇总</p>
+                                <button class="btn-teacher btn-primary w-full" onclick="showClassList()">班级列表</button>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <button class="btn-secondary text-sm" onclick="showClassListForDelete()">🗑️ 删除班级（需要密码）</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 创建班级表单 -->
+                    <div id="createClassFormScreen" class="hidden">
+                        <div class="card p-8 max-w-lg mx-auto">
+                            <h3 class="font-display text-xl font-bold mb-6">创建新班级</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm text-[var(--muted)] mb-2">班级名称</label>
+                                    <input type="text" id="newClassName" class="input-field" placeholder="例如: 三年级1班">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-[var(--muted)] mb-2">班级密码</label>
+                                    <input type="password" id="newClassPassword" class="input-field" placeholder="用于删除验证">
+                                </div>
+                                <button class="btn-primary w-full" onclick="createClassAndGoToAddStudents()">下一步：添加学生</button>
+                                <button class="btn-secondary w-full mt-2" onclick="backToClassroomHome()">取消</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 添加学生页面 -->
+                    <div id="addStudentsToClassScreen" class="hidden">
+                        <div class="card p-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-display text-xl font-bold" id="currentClassNameDisplay"></h3>
+                                <span class="text-sm text-[var(--muted)]">班级密码已设定</span>
+                            </div>
+                            <div class="flex gap-2 mb-6">
+                                <input type="text" id="studentSearchInput" class="input-field" placeholder="输入学号或姓名搜索" oninput="filterStudentMasterList()">
+                                <button class="btn-secondary" onclick="clearStudentSearch()">清除</button>
+                            </div>
+                            <p class="text-sm text-[var(--muted)] mb-2">👥 全校学生列表 (点击学号添加)</p>
+                            <div id="allStudentsChecklist" class="max-h-60 overflow-auto border border-[var(--border)] rounded-xl p-3 mb-6 space-y-1 bg-black/20"></div>
+                            <p class="text-sm text-[var(--muted)] mb-2">✅ 本班已添加学生</p>
+                            <div id="classMemberList" class="min-h-20 border border-[var(--border)] rounded-xl p-3 mb-6 bg-black/20 flex flex-wrap gap-2"></div>
+                            <div class="flex gap-3">
+                                <button class="btn-primary flex-1" onclick="finishCreateClass()">完成创建</button>
+                                <button class="btn-secondary flex-1" onclick="backToClassroomHome()">返回</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 班级列表页面2 -->
+                    <div id="classListViewScreen" class="hidden">
+                        <div class="flex flex-col mb-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-display text-xl font-bold">所有班级</h3>
+                                <button class="btn-secondary text-sm" onclick="backToClassroomHome()">返回</button>
+                            </div>
+                            <!-- 添加班级搜索框 -->
+                            <div class="mb-4">
+                                <input type="text" id="classSearchInput" class="input-field" placeholder="输入班级名称搜索..." oninput="filterClassList()">
+                            </div>
+                        </div>
+                        <div id="classListContainer" class="space-y-3"></div>
+                    </div>
+                    
+                    <!-- 班级内统计汇总 -->
+                    <div id="classStatisticsScreen" class="hidden">
+                        <div class="mb-4 flex items-center gap-3">
+                            <button class="btn-secondary text-sm py-2" onclick="showClassList()">← 返回班级列表</button>
+                            <h2 class="font-display text-xl font-bold" id="statClassName">班级名称</h2>
+                        </div>
+                        <div class="grid grid-cols-4 gap-4 mb-8">
+                            <div class="stat-card">
+                                <div class="stat-value" id="classStatTotal">0</div>
+                                <div class="text-sm text-[var(--muted)]">学生数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="classStatAvg">0</div>
+                                <div class="text-sm text-[var(--muted)]">平均分</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="classStatMax">0</div>
+                                <div class="text-sm text-[var(--muted)]">最高分</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="classStatMin">0</div>
+                                <div class="text-sm text-[var(--muted)]">最低分</div>
+                            </div>
+                        </div>
+                        <div class="card overflow-hidden">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>排名</th>
+                                        <th>学号</th>
+                                        <th>姓名</th>
+                                        <th>答题数</th>
+                                        <th>正确数</th>
+                                        <th>总分</th>
+                                        <th>正确率</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="classStudentTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 教师登录弹窗 -->
+    <div id="teacherLoginModal" class="permission-modal hidden">
+        <div class="card p-8 w-full max-w-md mx-4">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[var(--teacher)] to-[#7c3aed] flex items-center justify-center">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <h3 class="font-display text-xl font-bold">教师登录</h3>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--muted)] mb-2">教师账号</label>
+                    <input type="text" id="teacherUsername" class="input-field" placeholder="请输入教师账号">
+                </div>
+                <div>
+                    <label class="block text-sm text-[var(--muted)] mb-2">密码</label>
+                    <input type="password" id="teacherPassword" class="input-field" placeholder="请输入密码">
+                </div>
+                <div id="teacherLoginError" class="hidden text-sm text-[var(--error)] text-center"></div>
+                <div class="flex gap-4 mt-6">
+                    <button class="btn-secondary flex-1" onclick="closeTeacherLoginModal()">取消</button>
+                    <button class="btn-teacher btn-primary flex-1" onclick="handleTeacherLogin()">登录</button>
+                </div>
+            </div>
+            <div>
+              <p>默认教师账号列表（由管理员统一发放）
+teacher1 / teach123
+
+teacher2 / teach123
+
+teacher3 / teach123
+
+teacher4 / teach123
+
+teacher5 / teach123
+
+teacher6 / teach123
+
+teacher7 / teach123
+
+teacher8 / teach123
+
+teacher9 / teach123
+
+teacher10 / teach123
+
+所有教师使用相同的密码 teach123，便于记忆和管理。每个教师登录后都有自己的独立班级数据，互不可见。账号和密码可联系管理员修改。
+</p>
+            </div>
+            <!-- 移除默认账号提示，因为现在有10个独立账号 -->
+        </div>
+    </div>
+    
+    <!-- 权限提示弹窗 -->
+    <div id="permissionModal" class="permission-modal hidden">
+        <div class="card p-8 w-full max-w-md mx-4 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--warning)]/20 flex items-center justify-center">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <h3 class="font-display text-xl font-bold mb-2">需要教师权限</h3>
+            <p class="text-[var(--muted)] mb-6">此功能需要教师身份才能访问。</p>
+            <div class="flex gap-4">
+                <button class="btn-secondary flex-1" onclick="closePermissionModal()">取消</button>
+                <button class="btn-teacher btn-primary flex-1" onclick="closePermissionModal(); showTeacherLoginModal();">教师登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ========== 全局变量 ==========
+        let students = [];
+        let currentStudent = null;
+        let currentTeacher = null;
+        let isTeacher = false;
+        let testRecords = [];
+        let currentQuestionIndex = 0;
+        let userAnswer = '';
+        let correctAnswer = null;
+        let timerInterval = null;
+        let timeLeft = 30;
+        let correctCount = 0;
+        let modifyTargetIndex = -1;
+        let deleteTargetIndex = -1;
+        // 测试设置
+        // 测试设置
+let testSettings = {
+    difficulty: 'medium',
+    questionType: 'calculate',
+    questionCount: 10,
+    timePerQuestion: 30,
+    allowNegative: false  // 新增：是否允许负数结果，默认false
+};
+        let currentQuestions = [];
+        let isWrongPractice = false;
+        
+        // 难度配置
+        const DIFFICULTY_CONFIG = {
+            easy: { name: '初级', maxNum: 20, ops: ['+', '-'], time: 30, color: 'var(--easy)' },
+            medium: { name: '中级', maxNum: 30, ops: ['+', '-', '×', '÷'], time: 50, color: 'var(--medium)' },
+            hard: { name: '高级', maxNum: 50, ops: ['+', '-', '×', '÷'], time: 35, color: 'var(--hard)' },
+            extreme: { name: '挑战', maxNum: 100, ops: ['+', '-', '×', '÷'], time: 20, color: 'var(--extreme)' }
+        };
+        
+        // 10个独立教师账号 (账号: teacher1~teacher10, 密码: teach123)
+        const TEACHER_ACCOUNTS = [
+            { username: 'teacher1', password: 'teach123' },
+            { username: 'teacher2', password: 'teach123' },
+            { username: 'teacher3', password: 'teach123' },
+            { username: 'teacher4', password: 'teach123' },
+            { username: 'teacher5', password: 'teach123' },
+            { username: 'teacher6', password: 'teach123' },
+            { username: 'teacher7', password: 'teach123' },
+            { username: 'teacher8', password: 'teach123' },
+            { username: 'teacher9', password: 'teach123' },
+            { username: 'teacher10', password: 'teach123' }
+        ];
+        
+        // 记录时间的变量
+        let questionStartTime = 0;
+        let answeredCount = 0;
+        let totalResponseTimeMs = 0;
+        
+        // 错题本筛选
+        let currentFilterType = 'all';
+        
+        // 班级数据 - 现在每个教师拥有自己的班级数据
+        let teachers = [];
+        
+        // ========== 数据持久化 ==========
+        function loadData() {
+            // 加载学生数据
+            const savedStudents = localStorage.getItem('calcTestStudents');
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                students.forEach(student => {
+                    if (!student.password) student.password = '888888';
+                    if (student.avgTimeMs === undefined) {
+                        if (student.avgTime) student.avgTimeMs = student.avgTime * 1000;
+                        else student.avgTimeMs = 0;
+                    }
+                });
+            }
+            
+            // 加载教师数据
+            const savedTeachers = localStorage.getItem('calcTestTeachers');
+            if (savedTeachers) {
+                teachers = JSON.parse(savedTeachers);
+            } else {
+                // 初始化10个教师，每个教师有自己的班级列表
+                teachers = TEACHER_ACCOUNTS.map(account => ({
+                    username: account.username,
+                    password: account.password,
+                    classes: []
+                }));
+                saveTeachersData();
+            }
+            
+            updateNavigationState();
+        }
+        
+        function saveData() {
+            localStorage.setItem('calcTestStudents', JSON.stringify(students));
+        }
+        
+        function saveTeachersData() {
+            localStorage.setItem('calcTestTeachers', JSON.stringify(teachers));
+        }
+        
+        // 获取当前教师的班级数据
+        function getCurrentTeacherClasses() {
+            if (!currentTeacher) return [];
+            const teacher = teachers.find(t => t.username === currentTeacher.username);
+            return teacher ? teacher.classes : [];
+        }
+        
+        // 保存当前教师的班级数据
+        function saveCurrentTeacherClasses(classes) {
+            if (!currentTeacher) return;
+            const teacherIndex = teachers.findIndex(t => t.username === currentTeacher.username);
+            if (teacherIndex !== -1) {
+                teachers[teacherIndex].classes = classes;
+                saveTeachersData();
+            }
+        }
+        
+        // ========== 权限管理 ==========
+        function updateNavigationState() {
+            const teacherItems = document.querySelectorAll('[data-requires-teacher="true"]');
+            teacherItems.forEach(item => {
+                if (isTeacher) {
+                    item.classList.remove('locked');
+                } else {
+                    item.classList.add('locked');
+                }
+            });
+        }
+        
+        function checkTeacherPermission(pageName) {
+            const pageRequiresTeacher = ['classroom-dashboard', 'modify', 'delete'].includes(pageName);
+            if (pageRequiresTeacher && !isTeacher) {
+                showPermissionModal();
+                return false;
+            }
+            return true;
+        }
+        
+        function showPermissionModal() {
+            document.getElementById('permissionModal').classList.remove('hidden');
+        }
+        
+        function closePermissionModal() {
+            document.getElementById('permissionModal').classList.add('hidden');
+        }
+        
+        function showTeacherLoginModal() {
+            document.getElementById('teacherLoginModal').classList.remove('hidden');
+            document.getElementById('teacherUsername').value = '';
+            document.getElementById('teacherPassword').value = '';
+            document.getElementById('teacherLoginError').classList.add('hidden');
+        }
+        
+        function closeTeacherLoginModal() {
+            document.getElementById('teacherLoginModal').classList.add('hidden');
+        }
+        
+        // ========== 页面导航 ==========
+        const navItems = document.querySelectorAll('.nav-item');
+        const pages = document.querySelectorAll('.page');
+        
+        function showPage(pageId) {
+            if (!checkTeacherPermission(pageId) && !['login', 'test', 'wrongbook', 'weakness', 'query'].includes(pageId)) {
+                return;
+            }
+            
+            pages.forEach(p => p.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+            
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) targetPage.classList.add('active');
+            
+            const activeNav = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+            if (activeNav) activeNav.classList.add('active');
+            
+            // 特殊页面处理
+            if (pageId === 'classroom-dashboard') showClassroomHome();
+            if (pageId === 'wrongbook' && currentStudent) updateWrongBook();
+            if (pageId === 'weakness' && currentStudent) updateWeaknessAnalysis();
+            if (pageId === 'test' && currentStudent) showTestSetup();
+        }
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                showPage(item.dataset.page);
+            });
+        });
+        
+        // ========== 登录功能 ==========
+        function handleStudentLogin() {
+            const id = document.getElementById('loginId').value.trim();
+            const name = document.getElementById('loginName').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!id || !name || !password) {
+                alert('请输入学号、姓名和密码！');
+                return;
+            }
+            
+            let student = students.find(s => s.id === id);
+            
+            if (student) {
+                if (student.password !== password) {
+                    alert('密码错误！');
+                    return;
+                }
+                if (student.name !== name) {
+                    alert('学号已存在，但姓名不匹配！');
+                    return;
+                }
+                currentStudent = student;
+                alert(`欢迎回来，${name}！`);
+            } else {
+                student = {
+                    id: id,
+                    name: name,
+                    password: password,
+                    score: 0,
+                    correctCount: 0,
+                    totalCount: 0,
+                    avgTime: 0,
+                    records: [],
+                    wrongQuestions: [],
+                    stats: {
+                        add: { correct: 0, total: 0 },
+                        sub: { correct: 0, total: 0 },
+                        mul: { correct: 0, total: 0 },
+                        div: { correct: 0, total: 0 }
+                    }
+                };
+                students.push(student);
+                currentStudent = student;
+                saveData();
+                alert(`注册成功，欢迎 ${name}！`);
+            }
+            
+            isTeacher = false;
+            currentTeacher = null;
+            updateUserDisplay();
+            updateNavigationState();
+            showPage('test');
+            
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginName').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+        
+        function handleTeacherLogin() {
+            const username = document.getElementById('teacherUsername').value.trim();
+            const password = document.getElementById('teacherPassword').value;
+            
+            // 验证教师账号
+            const teacherAccount = TEACHER_ACCOUNTS.find(t => t.username === username && t.password === password);
+            
+            if (teacherAccount) {
+                // 查找或创建教师数据
+                let teacher = teachers.find(t => t.username === username);
+                if (!teacher) {
+                    teacher = {
+                        username: username,
+                        password: password,
+                        classes: []
+                    };
+                    teachers.push(teacher);
+                    saveTeachersData();
+                }
+                
+                currentTeacher = teacher;
+                isTeacher = true;
+                currentStudent = null;
+                closeTeacherLoginModal();
+                updateUserDisplay();
+                updateNavigationState();
+                alert(`教师 ${username} 登录成功！`);
+                showPage('classroom-dashboard');
+            } else {
+                document.getElementById('teacherLoginError').textContent = '账号或密码错误！';
+                document.getElementById('teacherLoginError').classList.remove('hidden');
+            }
+        }
+        
+        function handleLogout() {
+            currentStudent = null;
+            currentTeacher = null;
+            isTeacher = false;
+            updateUserDisplay();
+            updateNavigationState();
+            showPage('login');
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginName').value = '';
+        }
+        
+        function updateUserDisplay() {
+            const display = document.getElementById('currentUserDisplay');
+            const badgeContainer = document.getElementById('roleBadgeContainer');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (isTeacher && currentTeacher) {
+                display.textContent = currentTeacher.username;
+                badgeContainer.innerHTML = `<span class="role-badge teacher">教师</span>`;
+                logoutBtn.classList.remove('hidden');
+            } else if (currentStudent) {
+                display.textContent = currentStudent.name;
+                badgeContainer.innerHTML = `<span class="role-badge student">学生</span>`;
+                logoutBtn.classList.remove('hidden');
+            } else {
+                display.textContent = '未登录';
+                badgeContainer.innerHTML = '';
+                logoutBtn.classList.add('hidden');
+            }
+        }
+        
+        // ========== 测试设置 ==========
+        function showTestSetup() {
+    document.getElementById('testSetupScreen').classList.remove('hidden');
+    document.getElementById('testScreen').classList.add('hidden');
+    document.getElementById('testResultScreen').classList.add('hidden');
+    
+    if (currentStudent && currentStudent.wrongQuestions) {
+        const wrongCount = currentStudent.wrongQuestions.filter(q => !q.mastered).length;
+        document.getElementById('wrongCountDisplay').textContent = wrongCount;
+        document.getElementById('wrongPracticeOption').classList.toggle('hidden', wrongCount === 0);
+    }
+    
+    // 初始化负数支持复选框状态
+    const checkbox = document.getElementById('allowNegativeCheckbox');
+    if (checkbox) {
+        checkbox.checked = testSettings.allowNegative || false;
+    }
+}
+        
+        function selectDifficulty(level) {
+            testSettings.difficulty = level;
+            document.querySelectorAll('.difficulty-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`.difficulty-card.${level}`).classList.add('selected');
+        }
+        
+        function selectQuestionType(type) {
+            testSettings.questionType = type;
+            document.querySelectorAll('.question-type-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector(`.question-type-btn[data-type="${type}"]`).classList.add('selected');
+        }
+        
+        function selectQuestionCount(count) {
+            testSettings.questionCount = count;
+            document.querySelectorAll('.btn-secondary-flex-1').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector(`.btn-secondary-flex-1[data-type="${count}"]`).classList.add('selected');
+        }
+        
+        // ========== 题目生成函数 (保持不变) ==========
+        function generateQuestions() {
+            const questions = [];
+            const config = DIFFICULTY_CONFIG[testSettings.difficulty];
+            let type = testSettings.questionType;
+            const isTargeted = !!currentStudent?._isTargetedTraining;
+            if (isTargeted) type = 'calculate';
+            
+            for (let i = 0; i < testSettings.questionCount; i++) {
+                let question;
+                let actualType = type;
+                if (type === 'mixed') {
+                    const types = ['calculate', 'fillblank', 'compare', 'continuous'];
+                    actualType = types[Math.floor(Math.random() * types.length)];
+                }
+                
+                switch (actualType) {
+                    case 'calculate':
+                        question = generateCalculateQuestion(config);
+                        break;
+                    case 'fillblank':
+                        question = generateFillBlankQuestion(config);
+                        break;
+                    case 'compare':
+                        question = generateCompareQuestion(config);
+                        break;
+                    case 'continuous':
+                        question = generateContinuousQuestion(config);
+                        break;
+                }
+                question.type = actualType;
+                questions.push(question);
+            }
+            return questions;
+        }
+        
+        function generateCalculateQuestion(config) {
+            const targetOp = currentStudent?._targetOp;
+            let availableOps = targetOp ? [getOpSymbol(targetOp)] : [...config.ops];
+            if (!availableOps || availableOps.length === 0) {
+                availableOps = ['+', '-', '×', '÷'];
+            }
+            const maxNum = config.maxNum;
+            
+            const useTwoOps = Math.random() > 0.5;
+            
+            if (targetOp === 'div') {
+                return generateIntegerDivisionQuestion(maxNum);
+            } else if (!useTwoOps || Math.random() > 0.7) {
+                return generateSimpleOperationQuestion(availableOps, maxNum, targetOp);
+            } else {
+                return generateSafeMixedOperationQuestion(availableOps, maxNum, targetOp);
+            }
+        }
+
+
+
+
+
+   function generateSimpleOperationQuestion(ops, maxNum, targetOp) {
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let num1, num2;
+    let result;
+    let attempts = 0;
+    const maxAttempts = 100;
+    
+    do {
+        attempts++;
+        if (op === '÷') {
+            // 【关键修复】确保被除数能被除数整除
+            num2 = Math.floor(Math.random() * 9) + 2; // 除数 2-10
+            const quotient = Math.floor(Math.random() * (maxNum / num2)) + 1; // 商
+            num1 = num2 * quotient; // 被除数
+            result = quotient; // 结果必然是整数
+        } else if (op === '×') {
+            num1 = Math.floor(Math.random() * (maxNum / 2)) + 1;
+            num2 = Math.floor(Math.random() * (maxNum / 2)) + 1;
+            result = num1 * num2;
+        } else {
+            // 加减法逻辑
+            num1 = Math.floor(Math.random() * maxNum) + 1;
+            num2 = Math.floor(Math.random() * maxNum) + 1;
+            if (op === '-') {
+                if (!testSettings.allowNegative && num1 < num2) {
+                    [num1, num2] = [num2, num1]; // 交换
+                }
+                result = num1 - num2;
+            } else { // '+'
+                result = num1 + num2;
+            }
+        }
+        num1 = Math.min(num1, maxNum * 2);
+        // 循环条件：如果不允许负数且结果为负，或者结果不是整数则重试
+    } while ((!testSettings.allowNegative && result < 0) || !Number.isInteger(result) && attempts < maxAttempts);
+    
+    const questionText = `${num1} ${op} ${num2}`;
+    const answer = evaluateExpression(questionText);
+    
+    return {
+        text: questionText + ' = ?',
+        displayText: questionText + ' = ?',
+        answer: answer,
+        opType: targetOp || getOpType(op)
+    };
+}
+
+  
+       
+
+
+
+
+        
+
+function generateSafeMixedOperationQuestion(ops, maxNum, targetOp) {
+    let op1, op2;
+    
+    if (targetOp) {
+        op1 = getOpSymbol(targetOp);
+        op2 = getOpSymbol(targetOp);
+    } else {
+        op1 = ops[Math.floor(Math.random() * ops.length)];
+        op2 = ops[Math.floor(Math.random() * ops.length)];
+    }
+
+    let num1, num2, num3;
+    let currentResult = 0;
+
+    // 第一步：生成 num1 op1 num2
+    num2 = Math.floor(Math.random() * Math.min(maxNum, 20)) + 1;
+
+    if (op1 === '÷') {
+        num1 = num2 * (Math.floor(Math.random() * 10) + 1); 
+    } else if (op1 === '×') {
+        num1 = Math.floor(Math.random() * Math.min(maxNum, 20)) + 1;
+    } else {
+        num1 = Math.floor(Math.random() * maxNum) + 1;
+    }
+
+    currentResult = evaluateExpression(`${num1} ${op1} ${num2}`);
+    
+    if (!Number.isInteger(currentResult)) {
+        op1 = '+'; 
+        currentResult = num1 + num2;
+    }
+
+    // 第二步：生成 currentResult op2 num3
+    num3 = Math.floor(Math.random() * Math.min(maxNum, 20)) + 1;
+
+    // 【关键修复】优先级判断：如果包含 + 和 ÷，必须保证 num2 ÷ num3 是整数
+    if ((op1 === '+' && op2 === '÷') || (op1 === '÷' && op2 === '+')) {
+        if (num2 === 0) {
+            op2 = '+';
+        } else {
+            let divisors = [];
+            for (let i = 1; i <= Math.min(Math.abs(num2), 20); i++) {
+                if (num2 % i === 0) divisors.push(i);
+            }
+            
+            if (divisors.length > 0) {
+                num3 = divisors[Math.floor(Math.random() * divisors.length)];
+            } else {
+                op2 = '+';
+            }
+        }
+    }
+    // 如果是 × 和 ÷ 的组合，保证 num1 × num2 能被 num3 整除
+    else if ((op1 === '×' && op2 === '÷') || (op1 === '÷' && op2 === '×')) {
+        if (currentResult === 0) {
+            op2 = '×';
+        } else {
+            let divisors = [];
+            for (let i = 1; i <= Math.min(Math.abs(currentResult), 20); i++) {
+                if (currentResult % i === 0) divisors.push(i);
+            }
+            
+            if (divisors.length > 0) {
+                num3 = divisors[Math.floor(Math.random() * divisors.length)];
+            } else {
+                op2 = '×';
+            }
+        }
+    }
+    // 原有的 ÷ 逻辑（用于 ÷ ÷ 或 ÷ ×）
+    else if (op2 === '÷') {
+        if (currentResult === 0) {
+            op2 = '+';
+        } else {
+            let divisors = [];
+            for (let i = 1; i <= Math.min(Math.abs(currentResult), 20); i++) {
+                if (currentResult % i === 0) divisors.push(i);
+            }
+            
+            if (divisors.length > 0) {
+                num3 = divisors[Math.floor(Math.random() * divisors.length)];
+            } else {
+                if (ops.includes('×') && Math.random() > 0.5) {
+                     op2 = '×';
+                } else {
+                     op2 = '+'; 
+                }
+            }
+        }
+    }
+
+    const finalExpr = `${num1} ${op1} ${num2} ${op2} ${num3}`;
+    let result = evaluateExpression(finalExpr);
+     // 【关键修复】增加最终结果的负数检查
+    if (!testSettings.allowNegative && result < 0) {
+        // 如果结果为负数且用户不允许，则重新生成题目
+        // 这里我们直接调用自身进行递归，直到生成一个非负数结果
+        return generateSafeMixedOperationQuestion(ops, maxNum, targetOp);
+    }
+
+    // 最终检查：如果不允许负数且结果为负，调整（此行可保留，但上面的递归已处理）
+
+    if (!testSettings.allowNegative && result < 0) {
+        if (op2 === '-') {
+            op2 = '+';
+            result = currentResult + num3;
+        }
+    }
+
+    const questionText = `${num1} ${op1} ${num2} ${op2} ${num3}`;
+    
+    return {
+        text: questionText + ' = ?',
+        displayText: questionText + ' = ?',
+        answer: result,
+        opType: targetOp || getOpType(op1, op2)
+    };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+        function generateIntegerDivisionQuestion(maxNum) {
+            const divisor = Math.floor(Math.random() * 9) + 2;
+            const quotient = Math.floor(Math.random() * 10) + 1;
+            const dividend = divisor * quotient;
+            
+            if (dividend > maxNum) {
+                return generateIntegerDivisionQuestion(Math.min(maxNum, 50));
+            }
+            
+            const questionType = Math.floor(Math.random() * 4);
+            
+            switch(questionType) {
+                case 0:
+                    return { text: `${dividend} ÷ ${divisor} = ?`, displayText: `${dividend} ÷ ${divisor} = ?`, answer: quotient, opType: 'div' };
+                case 1:
+                    const finalResult = Math.floor(Math.random() * 5) + 1;
+                    const divisor2 = Math.floor(Math.random() * 5) + 2;
+                    const divisor1 = Math.floor(Math.random() * 5) + 2;
+                    const midResult = finalResult * divisor2;
+                    const finalDividend = midResult * divisor1;
+                    if (finalDividend <= maxNum * 2) {
+                        return { text: `${finalDividend} ÷ ${divisor1} ÷ ${divisor2} = ?`, displayText: `${finalDividend} ÷ ${divisor1} ÷ ${divisor2} = ?`, answer: finalResult, opType: 'div' };
+                    }
+                    return { text: `${dividend} ÷ ${divisor} = ?`, displayText: `${dividend} ÷ ${divisor} = ?`, answer: quotient, opType: 'div' };
+                case 2:
+                    const multiplier = Math.floor(Math.random() * 5) + 1;
+                    const productResult = quotient * multiplier;
+                    if (productResult <= maxNum) {
+                        return { text: `${dividend} ÷ ${divisor} × ${multiplier} = ?`, displayText: `${dividend} ÷ ${divisor} × ${multiplier} = ?`, answer: productResult, opType: 'div' };
+                    }
+                case 3:
+                    const factor = Math.floor(Math.random() * 5) + 1;
+                    const product = dividend * factor;
+                    if (product % divisor === 0) {
+                        return { text: `${dividend} × ${factor} ÷ ${divisor} = ?`, displayText: `${dividend} × ${factor} ÷ ${divisor} = ?`, answer: Math.floor(product / divisor), opType: 'div' };
+                    }
+            }
+            return { text: `${dividend} ÷ ${divisor} = ?`, displayText: `${dividend} ÷ ${divisor} = ?`, answer: quotient, opType: 'div' };
+        }
+        
+        function generateMixedOperationQuestion(ops, maxNum, targetOp) {
+            return generateSafeMixedOperationQuestion(ops, maxNum, targetOp);
+        }
+        
+        function generateFillBlankQuestion(config) {
+    const ops = config.ops;
+    const maxNum = config.maxNum;
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let num1 = Math.floor(Math.random() * maxNum) + 1;
+    let num2 = Math.floor(Math.random() * maxNum) + 1;
+    let result;
+    let attempts = 0;
+    const maxAttempts = 50;
+    
+    if (op === '÷') {
+        do {
+            attempts++;
+            num2 = Math.floor(Math.random() * 9) + 2;
+            const quotient = Math.floor(Math.random() * 10) + 1;
+            num1 = num2 * quotient;
+            result = num1 / num2;
+        } while (!testSettings.allowNegative && result < 0 && attempts < maxAttempts);
+    } else if (op === '-') {
+        do {
+            attempts++;
+            num1 = Math.floor(Math.random() * maxNum) + 1;
+            num2 = Math.floor(Math.random() * maxNum) + 1;
+            result = num1 - num2;
+        } while (!testSettings.allowNegative && result < 0 && attempts < maxAttempts);
+    } else {
+        // '+' 或 '×' 结果总是正数
+        num1 = Math.floor(Math.random() * maxNum) + 1;
+        num2 = Math.floor(Math.random() * maxNum) + 1;
+        result = evaluateExpression(`${num1} ${op} ${num2}`);
+    }
+    
+    const answer = evaluateExpression(`${num1} ${op} ${num2}`);
+    const blankPosition = Math.floor(Math.random() * 3);
+    let text, displayText;
+    
+    switch (blankPosition) {
+        case 0:
+            text = `? ${op} ${num2} = ${answer}`;
+            displayText = `( ? ) ${op} ${num2} = ${answer}`;
+            break;
+        case 1:
+            text = `${num1} ${op} ? = ${answer}`;
+            displayText = `${num1} ${op} ( ? ) = ${answer}`;
+            break;
+        case 2:
+            text = `${num1} ${op} ${num2} = ?`;
+            displayText = `${num1} ${op} ${num2} = ( ? )`;
+            break;
+    }
+    
+    return {
+        text: text,
+        displayText: displayText,
+        answer: blankPosition === 2 ? answer : (blankPosition === 0 ? num1 : num2),
+        opType: getOpType(op),
+        type: 'fillblank'
+    };
+}
+        
+        function generateCompareQuestion(config) {
+    const ops = config.ops.filter(o => o !== '÷');
+    const maxNum = config.maxNum;
+    let expr1, expr2, val1, val2;
+    let attempts = 0;
+    const maxAttempts = 50;
+    
+    do {
+        attempts++;
+        expr1 = generateSimpleExpr(ops, maxNum);
+        expr2 = generateSimpleExpr(ops, maxNum);
+        val1 = evaluateExpression(expr1.text);
+        val2 = evaluateExpression(expr2.text);
+    } while (!testSettings.allowNegative && (val1 < 0 || val2 < 0) && attempts < maxAttempts);
+    
+    let answer;
+    if (val1 < val2) answer = '<';
+    else if (val1 > val2) answer = '>';
+    else answer = '=';
+    
+    return {
+        text: `${expr1.text} ○ ${expr2.text}`,
+        displayText: `${expr1.text} ? ${expr2.text}`,
+        answer: answer,
+        opType: 'compare',
+        type: 'compare'
+    };
+}
+        
+        function generateSimpleExpr(ops, maxNum) {
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            const num1 = Math.floor(Math.random() * maxNum) + 1;
+            const num2 = Math.floor(Math.random() * maxNum) + 1;
+            return { text: `${num1} ${op} ${num2}` };
+        }
+        
+        function generateContinuousQuestion(config) {
+            const maxNum = Math.min(config.maxNum, 20);
+            const count = Math.floor(Math.random() * 3) + 3;
+            const ops = ['+', '-'];
+            let nums = [];
+            let expressions = [];
+            
+            for (let i = 0; i < count; i++) {
+                nums.push(Math.floor(Math.random() * maxNum) + 1);
+                if (i < count - 1) {
+                    expressions.push(ops[Math.floor(Math.random() * ops.length)]);
+                }
+            }
+            
+            let expr = nums[0].toString();
+            for (let i = 0; i < expressions.length; i++) {
+                expr += ` ${expressions[i]} ${nums[i + 1]}`;
+            }
+            
+            const answer = evaluateExpression(expr);
+
+            // 计算结果
+    let result = evaluateExpression(expr);
+    
+    // 【关键修复】如果结果为负数且用户不允许，则重新生成
+    if (!testSettings.allowNegative && result < 0) {
+        // 递归调用，直到生成一个非负数结果
+        return generateContinuousQuestion(config);
+    }
+            
+            return {
+                text: expr + ' = ?',
+                displayText: expr + ' = ?',
+                answer: answer,
+                opType: 'continuous',
+                type: 'continuous'
+            };
+        }
+        
+        function evaluateExpression(expr) {
+    const jsExpr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+    try {
+        // 【修复点】移除 Math.round，直接返回计算结果
+        // 由于题目生成逻辑保证了整数除法，这里不需要取整
+        // 如果出现小数，说明题目生成有问题，应该让问题暴露出来而不是掩盖
+        return eval(jsExpr);
+    } catch (e) {
+        return 0;
+    }
+}
+
+        function getOpType(...ops) {
+            if (ops.includes('×')) return 'mul';
+            if (ops.includes('÷')) return 'div';
+            if (ops.includes('-')) return 'sub';
+            return 'add';
+        }
+        
+        function getOpSymbol(type) {
+            const symbols = { add: '+', sub: '-', mul: '×', div: '÷' };
+            return symbols[type] || '+';
+        }
+        
+        function getOpTypeName(type) {
+            const names = { 
+                add: '加法', 
+                sub: '减法', 
+                mul: '乘法', 
+                div: '除法', 
+                compare: '比较大小', 
+                continuous: '连续计算',
+                fillblank: '填空题'
+            };
+            return names[type] || type;
+        }
+        
+        // ========== 测试流程 (保持不变) ==========
+        function startTest() {
+            if (!currentStudent) {
+                alert('请先登录！');
+                showPage('login');
+                return;
+            }
+            
+            isWrongPractice = false;
+            totalResponseTimeMs = 0;
+            answeredCount = 0;
+            currentQuestions = generateQuestions();
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            testRecords = [];
+            
+            document.getElementById('testSetupScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            document.getElementById('testResultScreen').classList.add('hidden');
+            
+            const config = DIFFICULTY_CONFIG[testSettings.difficulty];
+            testSettings.timePerQuestion = config.time;
+            
+            const badge = document.getElementById('difficultyBadge');
+            if (currentStudent?._isTargetedTraining) {
+                badge.textContent = `专项训练：${getOpTypeName(currentStudent._targetOp)}`;
+                badge.style.background = 'var(--teacher)';
+            } else {
+                badge.textContent = config.name;
+                badge.style.background = config.color;
+            }
+            badge.style.color = 'white';
+            
+            showQuestion();
+        }
+        
+        function startWrongPracticeByFilter() {
+            if (!currentStudent || !currentStudent.wrongQuestions) {
+                alert('没有错题数据！');
+                return;
+            }
+            
+            let pendingWrongs = currentStudent.wrongQuestions.filter(q => !q.mastered);
+            
+            if (currentFilterType !== 'all') {
+                pendingWrongs = pendingWrongs.filter(q => q.opType === currentFilterType || q.type === currentFilterType);
+            }
+            
+            if (pendingWrongs.length === 0) {
+                let emptyMessage = '没有待练习的错题';
+                if (currentFilterType !== 'all') {
+                    const typeNames = { add: '加法', sub: '减法', mul: '乘法', div: '除法', fillblank:'填空题', compare: '比较大小', continuous: '连续计算' };
+                    emptyMessage = `没有「${typeNames[currentFilterType]}」类型的错题可练习`;
+                }
+                alert(emptyMessage);
+                return;
+            }
+            
+            pendingWrongs.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+            const practiceCount = Math.min(10, pendingWrongs.length);
+            const practiceQuestions = pendingWrongs.slice(0, practiceCount);
+            
+            totalResponseTimeMs = 0;
+            answeredCount = 0;
+            isWrongPractice = true;
+            
+            currentQuestions = practiceQuestions.map(q => ({
+                text: q.question,
+                displayText: q.displayText,
+                answer: q.answer,
+                opType: q.opType,
+                type: q.type || 'calculate'
+            }));
+            
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            testRecords = [];
+            
+            document.getElementById('testSetupScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            
+            const badge = document.getElementById('difficultyBadge');
+            if (currentFilterType === 'all') {
+                badge.textContent = `错题练习 (${practiceCount}题)`;
+            } else {
+                const typeNames = { add: '加法', sub: '减法', mul: '乘法', div: '除法', fillblank:'填空题', compare: '比较大小', continuous: '连续计算' };
+                badge.textContent = `${typeNames[currentFilterType]}错题练习 (${practiceCount}题)`;
+            }
+            badge.style.background = 'var(--error)';
+            badge.style.color = 'white';
+            
+            showQuestion();
+        }
+        
+        function startWrongPractice() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            let pendingWrongs = currentStudent.wrongQuestions.filter(q => !q.mastered);
+            if (pendingWrongs.length === 0) {
+                alert('没有待练习的错题！');
+                return;
+            }
+            
+            pendingWrongs.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+            
+            totalResponseTimeMs = 0;
+            answeredCount = 0;
+            isWrongPractice = true;
+            
+            const practiceCount = Math.min(10, pendingWrongs.length);
+            const practiceQuestions = pendingWrongs.slice(0, practiceCount);
+            
+            currentQuestions = practiceQuestions.map(q => ({
+                text: q.question,
+                displayText: q.displayText,
+                answer: q.answer,
+                opType: q.opType,
+                type: q.type || 'calculate'
+            }));
+            
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            testRecords = [];
+            
+            document.getElementById('testSetupScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            
+            const badge = document.getElementById('difficultyBadge');
+            badge.textContent = `错题重练 (${currentQuestions.length}题)`;
+            badge.style.background = 'var(--error)';
+            badge.style.color = 'white';
+            
+            showQuestion();
+        }
+        
+        function practiceSingleWrongQuestion(questionText) {
+            if (!currentStudent) {
+                alert('请先登录！');
+                showPage('login');
+                return;
+            }
+            
+            const wrongQ = currentStudent.wrongQuestions.find(q => q.question === questionText);
+            if (!wrongQ) return;
+            
+            totalResponseTimeMs = 0;
+            answeredCount = 0;
+            isWrongPractice = true;
+            
+            currentQuestions = [{
+                text: wrongQ.question,
+                displayText: wrongQ.displayText,
+                answer: wrongQ.answer,
+                opType: wrongQ.opType,
+                type: wrongQ.type || 'calculate'
+            }];
+            
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            testRecords = [];
+            
+            document.getElementById('testSetupScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            
+            const badge = document.getElementById('difficultyBadge');
+            const typeNames = { add: '加法', sub: '减法', mul: '乘法', div: '除法', fillblank:'填空题', compare: '比较大小', continuous: '连续计算' };
+            badge.textContent = `${typeNames[wrongQ.opType] || '错题'}精练`;
+            badge.style.background = 'var(--error)';
+            badge.style.color = 'white';
+            
+            showQuestion();
+        }
+        
+        function retryWrongQuestions() {
+            if (currentStudent && currentStudent.wrongQuestions) {
+                let pendingWrongs = currentStudent.wrongQuestions.filter(q => !q.mastered);
+                if (pendingWrongs.length > 0) {
+                    pendingWrongs.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+                    showTestSetup();
+                    setTimeout(() => {
+                        if (currentStudent && currentStudent.wrongQuestions) {
+                            currentStudent.wrongQuestions.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+                        }
+                        startWrongPractice();
+                    }, 100);
+                } else {
+                    alert('太棒了！没有错题需要重练！');
+                }
+            }
+        }
+        
+        function startTargetedTraining() {
+            if (!currentStudent) {
+                alert('请先登录学生账号再进行专项训练！');
+                showPage('login');
+                return;
+            }
+            
+            if (!currentStudent.stats) return;
+            
+            const stats = currentStudent.stats;
+            let weakest = null;
+            let lowestRate = 100;
+            
+            for (const [type, data] of Object.entries(stats)) {
+                if (data.total > 0) {
+                    const rate = (data.correct / data.total) * 100;
+                    if (rate < lowestRate) {
+                        lowestRate = rate;
+                        weakest = type;
+                    }
+                }
+            }
+            
+            if (!weakest) {
+                alert('请先完成一些测试，系统才能分析你的薄弱点！');
+                return;
+            }
+            
+            currentStudent._targetOp = weakest;
+            currentStudent._isTargetedTraining = true;
+            
+            testSettings = {
+    difficulty: 'medium',
+    questionType: 'calculate',
+    questionCount: 10,
+    timePerQuestion: 30,
+    allowNegative: testSettings.allowNegative  // 保留当前负数设置
+};
+            
+            showPage('test');
+            setTimeout(() => {
+                document.querySelectorAll('.difficulty-card').forEach(card => card.classList.remove('selected'));
+                document.querySelector('.difficulty-card.medium')?.classList.add('selected');
+                document.querySelectorAll('.question-type-btn').forEach(btn => btn.classList.remove('selected'));
+                document.querySelector('.question-type-btn[data-type="calculate"]')?.classList.add('selected');
+                alert(`开始「${getOpTypeName(weakest)}」专项训练！共10道题，针对性强化练习`);
+                startTest();
+            }, 50);
+        }
+        // 切换是否允许负数结果
+function toggleAllowNegative() {
+    const checkbox = document.getElementById('allowNegativeCheckbox');
+    testSettings.allowNegative = checkbox.checked;
+}
+        
+        function showQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                finishTest();
+                return;
+            }
+            
+            const q = currentQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionNum').textContent = `${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('testProgress').style.width = `${(currentQuestionIndex / currentQuestions.length) * 100}%`;
+            document.getElementById('questionText').textContent = q.displayText;
+            
+            const hints = {
+                calculate: '计算下列表达式：',
+                fillblank: '填写空白处的数字：',
+                compare: '比较两边的表达式：',
+                continuous: '计算连续运算：'
+            };
+            document.getElementById('questionHint').textContent = hints[q.type] || '计算下列题目：';
+            
+            correctAnswer = q.answer;
+            userAnswer = '';
+            document.getElementById('userAnswerDisplay').textContent = '_';
+            
+            document.querySelectorAll('.answer-section').forEach(s => s.classList.add('hidden'));
+            
+            if (q.type === 'compare') {
+                document.getElementById('compareInput').classList.remove('hidden');
+                document.querySelectorAll('.compare-btn').forEach(b => b.classList.remove('selected'));
+            } else {
+                document.getElementById('calculateInput').classList.remove('hidden');
+            }
+            
+            questionStartTime = Date.now();
+            startTimer();
+        }
+        
+        function submitAnswer() {
+            if (!userAnswer && document.getElementById('compareInput').classList.contains('hidden')) return;
+            
+            const responseTimeMs = Date.now() - questionStartTime;
+            totalResponseTimeMs += responseTimeMs;
+            answeredCount++;
+            clearInterval(timerInterval);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            let isCorrect;
+            
+            if (q.type === 'compare') {
+                isCorrect = userAnswer === correctAnswer;
+            } else {
+                isCorrect = parseInt(userAnswer) === correctAnswer;
+            }
+            
+            testRecords.push({
+                question: q.text,
+                userAnswer: q.type === 'compare' ? userAnswer : parseInt(userAnswer),
+                correctAnswer: correctAnswer,
+                isCorrect: isCorrect,
+                isTimeout: false,
+                responseTimeMs: responseTimeMs,
+                opType: q.opType,
+                type: q.type
+            });
+            
+            if (isCorrect) {
+                correctCount++;
+            } else {
+                addToWrongBook(q);
+            }
+            
+            updateStats(q.opType, isCorrect);
+            showFeedback(isCorrect, false);
+            setTimeout(nextQuestion, 1500);
+        }
+        
+        function handleTimeout() {
+            const responseTimeMs = testSettings.timePerQuestion * 1000;
+            totalResponseTimeMs += responseTimeMs;
+            answeredCount++;
+            
+            const q = currentQuestions[currentQuestionIndex];
+            
+            testRecords.push({
+                question: q.text,
+                userAnswer: null,
+                correctAnswer: correctAnswer,
+                isCorrect: false,
+                isTimeout: true,
+                responseTimeMs: responseTimeMs,
+                opType: q.opType,
+                type: q.type
+            });
+            
+            addToWrongBook(q);
+            showFeedback(false, true);
+            setTimeout(nextQuestion, 1500);
+        }
+        
+        function skipQuestion() {
+            clearInterval(timerInterval);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            
+            testRecords.push({
+                question: q.text,
+                userAnswer: null,
+                correctAnswer: correctAnswer,
+                isCorrect: false,
+                isTimeout: false,
+                responseTime: null,
+                opType: q.opType,
+                type: q.type
+            });
+            
+            addToWrongBook(q);
+            nextQuestion();
+        }
+        
+        function finishTest() {
+            clearInterval(timerInterval);
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('testResultScreen').classList.remove('hidden');
+            
+            const currentAvgTimeMs = answeredCount > 0 ? totalResponseTimeMs / answeredCount : 0;
+            
+            currentStudent.correctCount += correctCount;
+            currentStudent.totalCount += currentQuestions.length;
+            currentStudent.score = Math.round((currentStudent.correctCount / currentStudent.totalCount) * 100);
+            
+            if (!currentStudent.avgTimeMs || currentStudent.avgTimeMs === 0) {
+                currentStudent.avgTimeMs = currentAvgTimeMs;
+            } else {
+                const totalWeight = currentStudent.totalCount - currentQuestions.length;
+                const newWeight = currentQuestions.length;
+                if (totalWeight + newWeight > 0) {
+                    const historicalTotalTimeMs = (currentStudent.avgTimeMs * totalWeight) || 0;
+                    const newTotalTimeMs = totalResponseTimeMs;
+                    const totalAnswered = totalWeight + newWeight;
+                    currentStudent.avgTimeMs = (historicalTotalTimeMs + newTotalTimeMs) / totalAnswered;
+                }
+            }
+            
+            currentStudent.records = currentStudent.records.concat(testRecords);
+            
+            if (isWrongPractice) {
+                testRecords.forEach(record => {
+                    if (record.isCorrect) {
+                        const wrongQ = currentStudent.wrongQuestions.find(w => w.question === record.question);
+                        if (wrongQ) {
+                            wrongQ.mastered = true;
+                            wrongQ.masteredAt = Date.now();
+                        }
+                    }
+                });
+            }
+            
+            if (currentStudent) {
+                delete currentStudent._targetOp;
+                delete currentStudent._isTargetedTraining;
+            }
+            
+            saveData();
+            
+            const wrongCount = testRecords.filter(r => !r.isCorrect).length;
+            document.getElementById('resultCorrect').textContent = correctCount;
+            document.getElementById('resultWrong').textContent = wrongCount;
+            document.getElementById('resultScore').textContent = correctCount * 10;
+            
+            const wrongRecords = testRecords.filter(r => !r.isCorrect);
+            if (wrongRecords.length > 0) {
+                document.getElementById('thisRoundWrong').classList.remove('hidden');
+                document.getElementById('thisRoundWrongList').innerHTML = wrongRecords.map(r => `
+                    <div class="wrong-question-card">
+                        <div class="flex justify-between">
+                            <span>${r.question}</span>
+                            <span class="text-[var(--muted)]">正确答案: ${r.correctAnswer}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('thisRoundWrong').classList.add('hidden');
+            }
+        }
+        
+        function updateWeaknessAnalysis() {
+            if (!currentStudent) return;
+            
+            const stats = currentStudent.stats || {
+                add: { correct: 0, total: 0 },
+                sub: { correct: 0, total: 0 },
+                mul: { correct: 0, total: 0 },
+                div: { correct: 0, total: 0 }
+            };
+            
+            let totalCorrect = 0, totalQuestions = 0;
+            let weakest = null, lowestRate = 100;
+            const types = ['add', 'sub', 'mul', 'div'];
+            
+            types.forEach(type => {
+                const data = stats[type];
+                const rate = data.total > 0 ? (data.correct / data.total * 100) : 0;
+                totalCorrect += data.correct;
+                totalQuestions += data.total;
+                
+                if (data.total > 0 && rate < lowestRate) {
+                    lowestRate = rate;
+                    weakest = type;
+                }
+                
+                document.getElementById(`${type}Bar`).style.width = `${rate}%`;
+                document.getElementById(`${type}Percent`).textContent = `${Math.round(rate)}%`;
+            });
+            
+            const overallRate = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+            document.getElementById('overallAccuracy').textContent = `${overallRate}%`;
+            document.getElementById('totalQuestionsDone').textContent = totalQuestions;
+            
+            const avgTimeMs = currentStudent.avgTimeMs || 0;
+            const avgTimeSec = (avgTimeMs / 1000).toFixed(2);
+            document.getElementById('avgTime').textContent = `${avgTimeSec}s`;
+            
+            document.getElementById('weakestType').textContent = weakest ? getOpTypeName(weakest) : '-';
+            
+            let suggestion = '完成更多测试后，系统将为你提供个性化训练建议。';
+            if (weakest && totalQuestions >= 10) {
+                suggestion = `建议加强「${getOpTypeName(weakest)}」练习。你的${getOpTypeName(weakest)}正确率为 ${Math.round(lowestRate)}%，低于其他运算类型。`;
+            } else if (totalQuestions > 0) {
+                suggestion = `你已完成了 ${totalQuestions} 道题目，平均用时 ${avgTimeSec}秒，继续加油！完成更多题目后系统会给出更精准的建议。`;
+            }
+            
+            document.getElementById('trainingSuggestion').textContent = suggestion;
+        }
+        
+        function startTimer() {
+            timeLeft = testSettings.timePerQuestion;
+            updateTimerDisplay();
+            
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            document.getElementById('timerText').textContent = timeLeft;
+            
+            const circumference = 339.292;
+            const offset = circumference * (1 - timeLeft / testSettings.timePerQuestion);
+            document.getElementById('timerCircle').style.strokeDashoffset = offset;
+            
+            const timerRing = document.getElementById('timerRing');
+            timerRing.classList.remove('warning', 'danger');
+            
+            if (timeLeft <= testSettings.timePerQuestion * 0.3) {
+                timerRing.classList.add('danger');
+            } else if (timeLeft <= testSettings.timePerQuestion * 0.6) {
+                timerRing.classList.add('warning');
+            }
+        }
+        
+        function inputNumber(num) {
+            if (userAnswer.length < 10) {
+                userAnswer += num;
+                document.getElementById('userAnswerDisplay').textContent = userAnswer;
+            }
+        }
+        
+        function inputNegative() {
+            if (userAnswer.startsWith('-')) {
+                userAnswer = userAnswer.substring(1);
+            } else {
+                userAnswer = '-' + userAnswer;
+            }
+            document.getElementById('userAnswerDisplay').textContent = userAnswer || '_';
+        }
+        
+        function clearAnswer() {
+            userAnswer = '';
+            document.getElementById('userAnswerDisplay').textContent = '_';
+        }
+        
+        function selectCompare(symbol) {
+            userAnswer = symbol;
+            document.querySelectorAll('.compare-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelector(`.compare-btn:nth-child(${symbol === '<' ? 1 : symbol === '=' ? 2 : 3})`).classList.add('selected');
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+        
+        function showFeedback(isCorrect, isTimeout) {
+            const questionText = document.getElementById('questionText');
+            questionText.style.color = isCorrect ? 'var(--success)' : 'var(--error)';
+            
+            if (isTimeout) {
+                questionText.textContent = `超时！正确答案：${correctAnswer}`;
+            } else if (isCorrect) {
+                questionText.textContent = '正确！';
+            } else {
+                questionText.textContent = `错误！正确答案：${correctAnswer}`;
+            }
+        }
+        
+        function resetTest() {
+            showTestSetup();
+        }
+        
+        function startTest_to_errorstartTest() {
+            showPage('test');
+            startWrongPracticeByFilter();
+        }
+        
+        // ========== 错题本功能 ==========
+        function addToWrongBook(question) {
+            if (!currentStudent.wrongQuestions) {
+                currentStudent.wrongQuestions = [];
+            }
+            
+            const exists = currentStudent.wrongQuestions.find(w => w.question === question.text);
+            
+            if (!exists) {
+                currentStudent.wrongQuestions.push({
+                    question: question.text,
+                    displayText: question.displayText,
+                    answer: question.answer,
+                    opType: question.opType,
+                    type: question.type,
+                    addedAt: Date.now(),
+                    wrongCount: 1,
+                    mastered: false
+                });
+            } else {
+                exists.wrongCount++;
+                exists.mastered = false;
+                exists.addedAt = Date.now();
+            }
+            
+            saveData();
+        }
+        
+        function filterWrongQuestions(type) {
+            currentFilterType = type;
+            
+            document.querySelectorAll('[data-filter]').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector(`[data-filter="${type}"]`).classList.add('selected');
+            
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            let filteredQuestions = currentStudent.wrongQuestions.filter(q => !q.mastered);
+            
+            if (type !== 'all') {
+                // 修复：同时检查 opType 和 type 字段
+                filteredQuestions = filteredQuestions.filter(q => {
+                    // 对于填空题、比较大小、连续计算，检查 type 字段
+                    if (type === 'fillblank' || type === 'compare' || type === 'continuous') {
+                        return q.type === type;
+                    }
+                    // 对于加减乘除，检查 opType 字段
+                    return q.opType === type;
+                });
+            }
+            
+            filteredQuestions.sort((a, b) => b.addedAt - a.addedAt);
+            
+            updateWrongBookStats();
+            displayFilteredQuestions(filteredQuestions);
+            showFilterStats(type, filteredQuestions.length, '默认排序（新→旧）');
+        }
+        
+        function sortWrongQuestionsByTime() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            let baseQuestions = currentStudent.wrongQuestions.filter(q => !q.mastered);
+            
+            if (currentFilterType !== 'all') {
+                baseQuestions = baseQuestions.filter(q => {
+                    if (currentFilterType === 'fillblank' || currentFilterType === 'compare' || currentFilterType === 'continuous') {
+                        return q.type === currentFilterType;
+                    }
+                    return q.opType === currentFilterType;
+                });
+            }
+            
+            const sorted = [...baseQuestions].sort((a, b) => b.addedAt - a.addedAt);
+            
+            displayFilteredQuestions(sorted);
+            showFilterStats(currentFilterType, sorted.length, '按时间排序（新→旧）');
+        }
+        
+        function sortWrongQuestionsByCount() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            let baseQuestions = currentStudent.wrongQuestions.filter(q => !q.mastered);
+            
+            if (currentFilterType !== 'all') {
+                baseQuestions = baseQuestions.filter(q => {
+                    if (currentFilterType === 'fillblank' || currentFilterType === 'compare' || currentFilterType === 'continuous') {
+                        return q.type === currentFilterType;
+                    }
+                    return q.opType === currentFilterType;
+                });
+            }
+            
+            const sorted = [...baseQuestions].sort((a, b) => b.wrongCount - a.wrongCount);
+            
+            displayFilteredQuestions(sorted);
+            showFilterStats(currentFilterType, sorted.length, '按错误次数排序（多→少）');
+        }
+        
+        function displayFilteredQuestions(questions) {
+    const listContainer = document.getElementById('wrongQuestionsList');
+    
+    if (questions.length === 0) {
+        let emptyMessage = '太棒了！没有待练习的错题';
+        if (currentFilterType !== 'all') {
+            const typeNames = { add: '加法', sub: '减法', mul: '乘法', div: '除法', fillblank: '填空题' , compare: '比较大小', continuous: '连续计算' };
+            emptyMessage = `暂无「${typeNames[currentFilterType]}」类型的错题`;
+        }
+        listContainer.innerHTML = `<div class="text-center text-[var(--muted)] py-10">${emptyMessage}</div>`;
+        return;
+    }
+    
+    listContainer.innerHTML = questions.map(q => {
+        let typeColor = '';
+        switch(q.opType) {
+            case 'add': typeColor = 'var(--success)'; break;
+            case 'sub': typeColor = 'var(--medium)'; break;
+            case 'mul': typeColor = 'var(--hard)'; break;
+            case 'div': typeColor = 'var(--extreme)'; break;
+            case 'compare': typeColor = 'var(--warning)'; break;
+            case 'continuous': typeColor = 'var(--accent)'; break;
+            default: typeColor = 'var(--muted)';
+        }
+        
+        const date = q.addedAt ? new Date(q.addedAt).toLocaleDateString() : '未知日期';
+        
+        return `
+            <div class="wrong-question-card mb-4" style="margin-bottom: 12px;">
+                <div class="flex justify-between items-start mb-2">
+                    <span class="font-medium text-lg">${q.displayText || q.question}</span>
+                    <span class="record-badge wrong" style="background: ${typeColor}20; color: ${typeColor}">
+                        ${getOpTypeName(q.opType)}
+                    </span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex gap-4 text-sm text-[var(--muted)]">
+                        <span>❌ 错误次数: ${q.wrongCount}</span>
+                        <span>✓ 正确答案: ${q.answer}</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <span class="text-xs text-[var(--muted)]">📅 ${date}</span>
+                        <button class="text-xs text-[var(--accent)] hover:underline"
+                            onclick="practiceSingleWrongQuestion('${q.question.replace(/'/g, "\\'")}')">
+                            单独练习
+                        </button>
+                    </div>
+                </div>
+                ${q.type && q.type !== 'calculate' ? `
+                    <div class="mt-2">
+                        <span class="text-xs px-2 py-1 rounded-full bg-[var(--border)] text-[var(--muted)]">
+                            题型: ${q.type === 'fillblank' ? '填空题' : q.type === 'compare' ? '比较大小' : q.type === 'continuous' ? '连续计算' : '计算题'}
+                        </span>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+}
+        
+        function showFilterStats(type, count, extraInfo = '') {
+            const filterStats = document.getElementById('filterStats');
+            if (!filterStats) return;
+            
+            const typeNames = { add: '加法', sub: '减法', mul: '乘法', div: '除法', fillblank:'填空题', compare: '比较大小', continuous: '连续计算' };
+            const filterName = type === 'all' ? '全部题型' : `${typeNames[type]}题型`;
+            let statusText = `当前显示: ${filterName} (${count}题)`;
+            if (extraInfo) statusText += ` | ${extraInfo}`;
+            
+            filterStats.innerHTML = statusText;
+        }
+        
+        function updateWrongBookStats() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            const wrongQs = currentStudent.wrongQuestions;
+            const total = wrongQs.length;
+            const mastered = wrongQs.filter(q => q.mastered).length;
+            const pending = total - mastered;
+            
+            document.getElementById('totalWrongCount').textContent = total;
+            document.getElementById('masteredCount').textContent = mastered;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+        
+        function updateWrongBook() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            const selectedFilter = document.querySelector('[data-filter].selected')?.getAttribute('data-filter') || 'all';
+            filterWrongQuestions(selectedFilter);
+        }
+        
+        function clearMasteredWrongQuestions() {
+            if (!currentStudent || !currentStudent.wrongQuestions) return;
+            
+            if (confirm('确定要清空所有已掌握的错题吗？此操作不可撤销！')) {
+                currentStudent.wrongQuestions = currentStudent.wrongQuestions.filter(q => !q.mastered);
+                saveData();
+                filterWrongQuestions(currentFilterType);
+                alert('已清空已掌握的错题！');
+            }
+        }
+        
+        function updateStats(opType, isCorrect) {
+            if (!currentStudent.stats) {
+                currentStudent.stats = {
+                    add: { correct: 0, total: 0 },
+                    sub: { correct: 0, total: 0 },
+                    mul: { correct: 0, total: 0 },
+                    div: { correct: 0, total: 0 }
+                };
+            }
+            
+            if (opType && currentStudent.stats[opType] && ['add','sub','mul','div'].includes(opType)) {
+                currentStudent.stats[opType].total++;
+                if (isCorrect) {
+                    currentStudent.stats[opType].correct++;
+                }
+            }
+            
+            saveData();
+        }
+        
+        // ========== 查询功能 ==========
+        function queryStudent() {
+            const id = document.getElementById('queryId').value.trim();
+            
+            if (!id) {
+                alert('请输入学号！');
+                return;
+            }
+            
+            const student = students.find(s => s.id === id);
+            
+            if (!student) {
+                alert('未找到该学生！');
+                document.getElementById('queryResult').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('queryResult').classList.remove('hidden');
+            document.getElementById('queryStudentId').textContent = student.id;
+            document.getElementById('queryStudentName').textContent = student.name;
+            document.getElementById('queryStudentScore').textContent = student.score;
+            document.getElementById('queryStudentAccuracy').textContent = student.totalCount > 0 ? `${Math.round(student.correctCount / student.totalCount * 100)}%` : '0%';
+            
+            const maxRecords = 20;
+            const totalRecords = student.records ? student.records.length : 0;
+            const recentRecords = student.records ? student.records.slice(-maxRecords) : [];
+            
+            document.getElementById('recordCountBadge').textContent = totalRecords > 0 ? `（显示最近 ${recentRecords.length} / 共 ${totalRecords} 条）` : '';
+            
+            const recordsDiv = document.getElementById('queryRecords');
+            
+            if (!recentRecords.length) {
+                recordsDiv.innerHTML = '<p class="text-[var(--muted)]">暂无测试记录</p>';
+            } else {
+                recordsDiv.innerHTML = recentRecords.reverse().map(r => {
+                    let badgeClass = r.isCorrect ? 'correct' : (r.isTimeout ? 'timeout' : 'wrong');
+                    let badgeText = r.isCorrect ? '正确' : (r.isTimeout ? '超时' : '错误');
+                    
+                    return `
+                        <div class="p-4 rounded-xl bg-black/20 border border-white/5 hover:border-[var(--accent)]/30 transition-all">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-medium">${r.question}</span>
+                                <span class="record-badge ${badgeClass}">${badgeText}</span>
+                            </div>
+                            <div class="flex justify-between text-sm text-[var(--muted)]">
+                                <span>你的答案：${r.isTimeout ? '未作答' : (r.userAnswer !== null ? r.userAnswer : '跳过')}</span>
+                                <span>正确答案：${r.correctAnswer}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+        
+        // ========== 修改信息 ==========
+        function searchStudentToModify() {
+            const id = document.getElementById('modifySearchId').value.trim();
+            
+            if (!id) {
+                alert('请输入学号！');
+                return;
+            }
+            
+            const index = students.findIndex(s => s.id === id);
+            
+            if (index === -1) {
+                alert('未找到该学生！');
+                document.getElementById('modifyForm').classList.add('hidden');
+                return;
+            }
+            
+            modifyTargetIndex = index;
+            document.getElementById('modifyForm').classList.remove('hidden');
+            document.getElementById('modifyNewId').value = '';
+            document.getElementById('modifyNewName').value = '';
+            document.getElementById('modifyNewId').placeholder = `当前：${students[index].id}`;
+            document.getElementById('modifyNewName').placeholder = `当前：${students[index].name}`;
+        }
+        
+        function modifyStudentInfo() {
+            const newId = document.getElementById('modifyNewId').value.trim();
+            const newName = document.getElementById('modifyNewName').value.trim();
+            
+            if (newId) students[modifyTargetIndex].id = newId;
+            if (newName) students[modifyTargetIndex].name = newName;
+            
+            saveData();
+            alert('修改成功！');
+            document.getElementById('modifyForm').classList.add('hidden');
+            document.getElementById('modifySearchId').value = '';
+        }
+        
+        // ========== 删除学生 ==========
+        function searchStudentToDelete() {
+            const id = document.getElementById('deleteId').value.trim();
+            
+            if (!id) {
+                alert('请输入学号！');
+                return;
+            }
+            
+            const index = students.findIndex(s => s.id === id);
+            
+            if (index === -1) {
+                alert('未找到该学生！');
+                document.getElementById('deleteConfirm').classList.add('hidden');
+                return;
+            }
+            
+            deleteTargetIndex = index;
+            document.getElementById('deleteConfirm').classList.remove('hidden');
+            document.getElementById('deleteConfirmId').textContent = students[index].id;
+            document.getElementById('deleteConfirmName').textContent = students[index].name;
+        }
+        
+        function cancelDelete() {
+            document.getElementById('deleteConfirm').classList.add('hidden');
+            deleteTargetIndex = -1;
+        }
+        
+        function confirmDelete() {
+            students.splice(deleteTargetIndex, 1);
+            saveData();
+            alert('删除成功！');
+            document.getElementById('deleteConfirm').classList.add('hidden');
+            document.getElementById('deleteId').value = '';
+            deleteTargetIndex = -1;
+        }
+        
+        // ========== 班级管理函数 ==========
+        function showClassroomHome() {
+            document.getElementById('classroomHomeScreen').classList.remove('hidden');
+            document.getElementById('createClassFormScreen').classList.add('hidden');
+            document.getElementById('addStudentsToClassScreen').classList.add('hidden');
+            document.getElementById('classListViewScreen').classList.add('hidden');
+            document.getElementById('classStatisticsScreen').classList.add('hidden');
+        }
+        
+        function backToClassroomHome() {
+            showClassroomHome();
+        }
+        
+        function showCreateClassForm() {
+            document.getElementById('classroomHomeScreen').classList.add('hidden');
+            document.getElementById('createClassFormScreen').classList.remove('hidden');
+        }
+        
+        function createClassAndGoToAddStudents() {
+            const name = document.getElementById('newClassName').value.trim();
+            const pwd = document.getElementById('newClassPassword').value.trim();
+            
+            if (!name || !pwd) {
+                alert('请填写班级名称和密码');
+                return;
+            }
+            
+            tempNewClass = { name, password: pwd, members: [] };
+            
+            document.getElementById('currentClassNameDisplay').innerText = name;
+            renderAllStudentsChecklist();
+            renderClassMembers();
+            
+            document.getElementById('createClassFormScreen').classList.add('hidden');
+            document.getElementById('addStudentsToClassScreen').classList.remove('hidden');
+        }
+        
+        function renderAllStudentsChecklist(filterText = '') {
+            const container = document.getElementById('allStudentsChecklist');
+            if (!container) return;
+            
+            let filtered = students;
+            if (filterText) filtered = students.filter(s => s.id.includes(filterText) || s.name.includes(filterText));
+            
+            container.innerHTML = filtered.map(s => {
+                const alreadyIn = tempNewClass.members.includes(s.id);
+                return `
+                    <div class="flex items-center justify-between py-1 border-b border-white/5">
+                        <span>${s.id} - ${s.name}</span>
+                        <button class="text-xs px-3 py-1 rounded ${alreadyIn ? 'bg-[var(--muted)]' : 'bg-[var(--accent)]'}"
+                            onclick="toggleClassMember('${s.id}')" ${alreadyIn ? 'disabled' : ''}>
+                            ${alreadyIn ? '已添加' : '添加'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        window.toggleClassMember = function(studentId) {
+            if (!tempNewClass.members.includes(studentId)) {
+                tempNewClass.members.push(studentId);
+            }
+            renderAllStudentsChecklist(document.getElementById('studentSearchInput').value.trim());
+            renderClassMembers();
+        };
+        
+        function filterStudentMasterList() {
+            const search = document.getElementById('studentSearchInput').value.trim();
+            renderAllStudentsChecklist(search);
+        }
+        
+        function clearStudentSearch() {
+            document.getElementById('studentSearchInput').value = '';
+            renderAllStudentsChecklist('');
+        }
+        
+        function renderClassMembers() {
+            const container = document.getElementById('classMemberList');
+            if (!container) return;
+            
+            const members = tempNewClass.members.map(id => students.find(s => s.id === id)).filter(s => s);
+            
+            container.innerHTML = members.map(s => `
+                <span class="student-chip">
+                    ${s.id} ${s.name}
+                    <button class="ml-2 text-[var(--error)]" onclick="removeClassMember('${s.id}')">✕</button>
+                </span>
+            `).join('');
+            
+            if (!members.length) {
+                container.innerHTML = '<span class="text-[var(--muted)] text-sm">暂无学生，请从左侧添加</span>';
+            }
+        }
+        
+        window.removeClassMember = function(studentId) {
+            tempNewClass.members = tempNewClass.members.filter(id => id !== studentId);
+            renderClassMembers();
+            renderAllStudentsChecklist(document.getElementById('studentSearchInput').value.trim());
+        };
+        
+        function finishCreateClass() {
+            if (!tempNewClass) return;
+            
+            const newClass = {
+                id: 'class_' + Date.now(),
+                name: tempNewClass.name,
+                password: tempNewClass.password,
+                members: [...tempNewClass.members]
+            };
+            
+            // 保存到当前教师的班级列表
+            const currentClasses = getCurrentTeacherClasses();
+            currentClasses.push(newClass);
+            saveCurrentTeacherClasses(currentClasses);
+            
+            alert(`班级「${newClass.name}」创建成功！`);
+            tempNewClass = null;
+            showClassroomHome();
+        }
+        
+        function showClassList() {
+            document.getElementById('classroomHomeScreen').classList.add('hidden');
+            document.getElementById('classListViewScreen').classList.remove('hidden');
+            renderClassList();
+        }
+        
+        function filterClassList() {
+            renderClassList();
+        }
+        
+        function renderClassList() {
+            const container = document.getElementById('classListContainer');
+            const searchText = document.getElementById('classSearchInput')?.value.trim().toLowerCase() || '';
+            
+            const currentClasses = getCurrentTeacherClasses();
+            
+            let filteredClasses = currentClasses;
+            if (searchText) {
+                filteredClasses = currentClasses.filter(c => c.name.toLowerCase().includes(searchText));
+            }
+            
+            container.innerHTML = filteredClasses.map(c => `
+                <div class="class-item flex items-center justify-between">
+                    <span class="font-bold">${c.name}</span>
+                    <div class="flex gap-3">
+                        <button class="btn-primary text-sm py-2 px-4" onclick="enterClassStatistics('${c.id}')">进入汇总</button>
+                        <button class="btn-danger text-sm py-2 px-4" onclick="promptDeleteClass('${c.id}')">删除班级</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            if (!filteredClasses.length) {
+                container.innerHTML = '<p class="text-center text-[var(--muted)] py-8">' + 
+                    (searchText ? '没有找到匹配的班级' : '暂无班级，请先创建') + 
+                    '</p>';
+            }
+        }
+        
+        function showClassListForDelete() {
+            showClassList();
+        }
+        
+        function promptDeleteClass(classId) {
+            const currentClasses = getCurrentTeacherClasses();
+            const c = currentClasses.find(c => c.id === classId);
+            if (!c) return;
+            
+            const pwd = prompt(`请输入班级「${c.name}」的密码以确认删除：`);
+            
+            if (pwd === c.password) {
+                if (confirm(`确定永久删除班级 ${c.name} 吗？`)) {
+                    const updatedClasses = currentClasses.filter(c => c.id !== classId);
+                    saveCurrentTeacherClasses(updatedClasses);
+                    renderClassList();
+                }
+            } else {
+                alert('密码错误！');
+            }
+        }
+        
+        function enterClassStatistics(classId) {
+            const currentClasses = getCurrentTeacherClasses();
+            const cls = currentClasses.find(c => c.id === classId);
+            if (!cls) return;
+            
+            document.getElementById('classListViewScreen').classList.add('hidden');
+            document.getElementById('classStatisticsScreen').classList.remove('hidden');
+            document.getElementById('statClassName').innerText = cls.name;
+            
+            const classStudents = students.filter(s => cls.members.includes(s.id));
+            const sorted = [...classStudents].sort((a, b) => (b.score || 0) - (a.score || 0));
+            const total = classStudents.length;
+            
+            document.getElementById('classStatTotal').innerText = total;
+            
+            if (total) {
+                const avg = Math.round(classStudents.reduce((sum, stu) => sum + (stu.score || 0), 0) / total);
+                const max = sorted[0].score || 0;
+                const min = sorted[total - 1].score || 0;
+                document.getElementById('classStatAvg').innerText = avg;
+                document.getElementById('classStatMax').innerText = max;
+                document.getElementById('classStatMin').innerText = min;
+            } else {
+                document.getElementById('classStatAvg').innerText = document.getElementById('classStatMax').innerText = document.getElementById('classStatMin').innerText = '0';
+            }
+            
+            document.getElementById('classStudentTableBody').innerHTML = sorted.map((s, i) => `
+                <tr>
+                    <td>
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${i < 3 ? 'bg-[var(--accent)] text-[var(--bg)]' : 'bg-white/5'} font-bold text-sm">
+                            ${i + 1}
+                        </span>
+                    </td>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.totalCount || 0}</td>
+                    <td>${s.correctCount || 0}</td>
+                    <td class="font-bold text-[var(--accent)]">${s.score || 0}</td>
+                    <td>${s.totalCount ? Math.round(s.correctCount / s.totalCount * 100) + '%' : '0%'}</td>
+                </tr>
+            `).join('');
+            
+            if (!sorted.length) {
+                document.getElementById('classStudentTableBody').innerHTML = '<tr><td colspan="7" class="text-center py-8 text-[var(--muted)]">本班暂无学生</td></tr>';
+            }
+        }
+        
+        // ========== 键盘支持 ==========
+        document.addEventListener('keydown', (e) => {
+            const testScreen = document.getElementById('testScreen');
+            if (testScreen.classList.contains('hidden')) return;
+            
+            if (e.key >= '0' && e.key <= '9') {
+                inputNumber(e.key);
+            } else if (e.key === '-') {
+                inputNegative();
+            } else if (e.key === 'Backspace') {
+                userAnswer = userAnswer.slice(0, -1);
+                document.getElementById('userAnswerDisplay').textContent = userAnswer || '_';
+            } else if (e.key === 'Enter') {
+                submitAnswer();
+            } else if (e.key === 'Escape') {
+                clearAnswer();
+            }
+        });
+        
+        // ========== 初始化 ==========
+        loadData();
+        document.querySelector('.difficulty-card.medium').classList.add('selected');
+    </script>
+</body>
+</html>
